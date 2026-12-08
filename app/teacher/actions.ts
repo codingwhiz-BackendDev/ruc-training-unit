@@ -1,0 +1,92 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { ATTENDANCE_STATUSES, isOneOf } from '@/lib/portal/constants'
+import { isIsoDate } from '@/lib/portal/format'
+import { pathWithMessage } from '@/lib/portal/redirects'
+import { requireRole } from '@/lib/portal/session'
+import { createClient } from '@/lib/supabase/server'
+
+const TEACHER_PATH = '/teacher'
+const APPOINTMENTS_PATH = '/teacher/appointments'
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const APPOINTMENT_ROLES = ['head', 'assistant'] as const
+
+export async function requestAppointmentAction(formData: FormData) {
+  const profile = await requireRole('teacher')
+  const classId = String(formData.get('class_id') ?? '')
+  const appointmentRole = String(formData.get('appointment_role') ?? '')
+
+  if (!UUID_PATTERN.test(classId) || !isOneOf(APPOINTMENT_ROLES, appointmentRole)) {
+    redirect(pathWithMessage(APPOINTMENTS_PATH, { error: 'Choose a class and an appointment role.' }))
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase.from('teacher_assignments').insert({
+    teacher_id: profile.id,
+    class_id: classId,
+    appointment_role: appointmentRole,
+  })
+  if (error) {
+    redirect(pathWithMessage(APPOINTMENTS_PATH, { error: 'This request is already pending or approved for that class.' }))
+  }
+
+  revalidatePath(APPOINTMENTS_PATH)
+  redirect(pathWithMessage(APPOINTMENTS_PATH, { notice: 'Request sent. The Training Department will review it.' }))
+}
+
+export async function saveAttendanceAction(formData: FormData) {
+  const profile = await requireRole('teacher')
+  const classId = String(formData.get('class_id') ?? '')
+  const sessionDate = String(formData.get('session_date') ?? '')
+
+  if (!UUID_PATTERN.test(classId) || !isIsoDate(sessionDate)) {
+    redirect(pathWithMessage(TEACHER_PATH, { error: 'That attendance sheet could not be found.' }))
+  }
+
+  const classPath = `${TEACHER_PATH}/classes/${classId}`
+  const sheetPath = `${classPath}?date=${sessionDate}`
+  const rows: {
+    student_id: string
+    class_id: string
+    session_date: string
+    status: string
+    marked_by: string
+  }[] = []
+
+  for (const [key, value] of formData.entries()) {
+    if (!key.startsWith('status_') || value === '') continue
+
+    const studentId = key.slice('status_'.length)
+    const status = String(value)
+    if (!UUID_PATTERN.test(studentId) || !isOneOf(ATTENDANCE_STATUSES, status)) {
+      redirect(pathWithMessage(sheetPath, { error: 'One of the attendance values was not recognised. Try again.' }))
+    }
+
+    rows.push({
+      student_id: studentId,
+      class_id: classId,
+      session_date: sessionDate,
+      status,
+      marked_by: profile.id,
+    })
+  }
+
+  if (rows.length === 0) {
+    redirect(pathWithMessage(sheetPath, { error: 'Choose an attendance status for at least one student.' }))
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase
+    .from('attendance')
+    .upsert(rows, { onConflict: 'student_id,class_id,session_date' })
+  if (error) redirect(pathWithMessage(sheetPath, { error: error.message }))
+
+  revalidatePath(classPath)
+  redirect(
+    pathWithMessage(sheetPath, {
+      notice: `Attendance saved for ${rows.length} student${rows.length === 1 ? '' : 's'}.`,
+    }),
+  )
+}
