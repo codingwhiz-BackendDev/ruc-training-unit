@@ -27,6 +27,9 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-deep: var(--deep);
+  --color-deep-foreground: var(--deep-foreground);
+  --color-brass: var(--brass);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -55,6 +58,9 @@
   --ring: oklch(0.55 0.08 158);
   --success: oklch(0.45 0.1 150);
   --warning: oklch(0.6 0.13 70);
+  --deep: oklch(0.22 0.03 160);
+  --deep-foreground: oklch(0.97 0.012 85);
+  --brass: oklch(0.78 0.11 80);
   --radius: 0.5rem;
 }
 

@@ -2,26 +2,21 @@ import { START_STEPS } from '@/lib/portal/landing-content'
 
 export function StartSteps() {
   return (
-    <section aria-labelledby="start-heading" className="mx-auto w-full max-w-6xl px-4 py-24">
-      <div className="grid gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-20">
-        <div className="space-y-4 md:sticky md:top-24 md:self-start">
+    <section aria-labelledby="start-heading" className="bg-secondary">
+      <div className="mx-auto w-full max-w-6xl px-4 py-24">
+        <div className="scroll-rise max-w-2xl space-y-4">
+          <p className="text-sm font-medium tracking-[0.16em] text-primary uppercase">Getting started</p>
           <h2 id="start-heading" className="text-4xl font-semibold md:text-5xl">
-            How to start
+            From registration to your first Sunday
           </h2>
-          <p className="text-lg text-pretty text-muted-foreground">
-            Four steps take you from registration to your first Sunday.
-          </p>
         </div>
-        <ol className="space-y-12">
+
+        <ol className="mt-16 grid gap-12 md:grid-cols-4 md:gap-6">
           {START_STEPS.map((step, index) => (
-            <li key={step.title} className="scroll-rise grid grid-cols-[3rem_minmax(0,1fr)] gap-4">
-              <span aria-hidden="true" className="font-serif text-4xl leading-none text-primary tabular-nums">
-                {index + 1}
-              </span>
-              <div className="space-y-2">
-                <h3 className="text-xl font-semibold">{step.title}</h3>
-                <p className="text-pretty text-muted-foreground">{step.body}</p>
-              </div>
+            <li key={step.title} className="scroll-rise flex flex-col gap-4 border-t-2 border-primary pt-6">
+              <span className="font-serif text-3xl text-primary tabular-nums">{String(index + 1).padStart(2, '0')}</span>
+              <h3 className="text-2xl font-semibold">{step.title}</h3>
+              <p className="text-pretty text-muted-foreground">{step.body}</p>
             </li>
           ))}
         </ol>
