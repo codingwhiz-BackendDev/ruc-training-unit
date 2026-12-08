@@ -1,6 +1,8 @@
 import type { ProgrammeId } from '@/lib/portal/constants'
 
 export type ProgrammeStory = {
+  image: string
+  imageAlt: string
   audience: string
   learns: string[]
   rhythm: string
@@ -8,31 +10,37 @@ export type ProgrammeStory = {
 
 export const PROGRAMME_STORIES: Record<ProgrammeId, ProgrammeStory> = {
   believers: {
-    audience: 'For anyone new to the faith, or returning to it, who wants a clear and steady foundation.',
+    image: '/images/programme-believers.png',
+    imageAlt: 'An open Bible on a wooden table in soft morning light',
+    audience: 'For new converts and anyone starting out in the Christian faith.',
     learns: [
-      'The gospel of Jesus Christ and what it means for your life',
-      'The assurance of salvation and how to walk with God every day',
-      'Prayer, the Word of God and fellowship in the local church',
+      'The new birth and what it means to be saved',
+      'Prayer and the daily walk with God',
+      'The fundamental doctrines of the Christian faith',
     ],
-    rhythm: 'Sunday classes with a teacher, a fixed venue and a set start time.',
+    rhythm: 'Weekly Sunday sessions with a named teacher, venue and time.',
   },
   baptismal: {
-    audience: 'For believers preparing for baptism and a public confession of their faith.',
+    image: '/images/programme-baptismal.png',
+    imageAlt: 'Calm water in a white baptismal pool lit from above',
+    audience: 'For believers preparing for water baptism and a public confession of faith.',
     learns: [
-      'What baptism signifies in Scripture',
-      'Living the covenant life of a baptised believer',
-      'Preparing your testimony and your commitment to the church',
+      'The doctrine and meaning of water baptism',
+      'Christian conduct and the life of a baptised believer',
+      'The spiritual disciplines that sustain your walk',
     ],
-    rhythm: 'Sunday classes with a teacher, a fixed venue and a set start time.',
+    rhythm: 'Weekly Sunday sessions with a named teacher, venue and time.',
   },
   workers: {
-    audience: 'For members called to serve in ministry and to grow as leaders in the church.',
+    image: '/images/programme-workers.png',
+    imageAlt: 'A wooden lectern with Bibles and notebooks in a bright room',
+    audience: 'For members called to serve in the church and to grow in ministry.',
     learns: [
-      'Handling the Word of God accurately and with confidence',
-      'Character, integrity and servant leadership',
-      'Practical skills for serving effectively in your church',
+      'How the church is structured and how ministry is organised',
+      'The roles, obligations and character expected of workers',
+      'Ministry administration for those serving in the church',
     ],
-    rhythm: 'Sunday classes with a teacher, a fixed venue and a set start time.',
+    rhythm: 'Weekly Sunday sessions with a named teacher, venue and time.',
   },
 }
 
