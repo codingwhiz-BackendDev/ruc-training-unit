@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { PwaInstallButton } from "@/components/portal/pwa-install-button";
 import { buttonVariants } from "@/components/ui/button";
 import { EASE } from "@/lib/motion";
 
@@ -94,6 +95,7 @@ export function Hero({ programmeNames }: HeroProps) {
               Explore Classes
             </Link>
           </motion.div>
+          <PwaInstallButton />
         </motion.div>
         <div className="hero-bottom">
           <p className="hero-bottom-label">A guided journey through</p>

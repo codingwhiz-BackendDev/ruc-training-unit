@@ -479,6 +479,52 @@ html {
     background: color-mix(in oklch, var(--deep-foreground), transparent 92%);
 }
 
+.hero-install-wrap {
+    margin-top: 0.9rem;
+}
+
+.hero-install-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid color-mix(in oklch, var(--brass), transparent 20%);
+    border-radius: var(--radius-md);
+    background: color-mix(in oklch, var(--brass), white 12%);
+    color: var(--deep);
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 8px 24px color-mix(in oklch, var(--deep), transparent 78%);
+    cursor: pointer;
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.hero-install-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px color-mix(in oklch, var(--deep), transparent 68%);
+}
+
+.hero-install-button:active {
+    transform: scale(0.98);
+}
+
+.hero-install-button:focus-visible {
+    outline: 3px solid color-mix(in oklch, var(--brass), white 15%);
+    outline-offset: 3px;
+}
+
+.hero-install-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    color: color-mix(in oklch, var(--deep-foreground), transparent 18%);
+    font-size: 0.78rem;
+}
+
 .hero-bottom {
     display: flex;
     min-height: 4.25rem;
