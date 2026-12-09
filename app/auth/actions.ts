@@ -10,6 +10,7 @@ import {
   isOneOf,
 } from "@/lib/portal/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { placeStudentInTeacherLedClass } from "@/lib/portal/allocation";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseServiceRoleKey } from "@/lib/supabase/env";
 
@@ -183,6 +184,18 @@ export async function signUpAction(
   if (profileError) {
     await admin.auth.admin.deleteUser(created.user.id);
     return { error: GENERIC_SIGN_UP_ERROR };
+  }
+
+  if (role === "student") {
+    try {
+      await placeStudentInTeacherLedClass(
+        created.user.id,
+        programme as (typeof PROGRAMME_IDS)[number],
+      );
+    } catch {
+      await admin.auth.admin.deleteUser(created.user.id);
+      return { error: GENERIC_SIGN_UP_ERROR };
+    }
   }
 
   const supabase = await createClient();

@@ -373,7 +373,8 @@ export async function moveStudentAction(formData: FormData) {
   if (!enrollmentId) fail("That student placement could not be found.");
 
   const supabase = await createClient();
-  const { data: enrollment, error: enrollmentError } = await supabase
+  const adminClient = createAdminClient();
+  const { data: enrollment, error: enrollmentError } = await adminClient
     .from("enrollments")
     .select("id, student_id, programme_id")
     .eq("id", enrollmentId)
@@ -382,7 +383,7 @@ export async function moveStudentAction(formData: FormData) {
     fail("That student placement could not be found.");
 
   if (!targetClassId) {
-    const { error } = await supabase
+    const { error } = await adminClient
       .from("enrollments")
       .update({ class_id: null, status: "waitlisted", allocated_at: null })
       .eq("id", enrollmentId);
@@ -397,7 +398,7 @@ export async function moveStudentAction(formData: FormData) {
   }
 
   if (!UUID_PATTERN.test(targetClassId)) fail("Choose a valid target class.");
-  const { data: targetClass, error: classError } = await supabase
+  const { data: targetClass, error: classError } = await adminClient
     .from("classes")
     .select(
       "id, programme_id, capacity, is_active, head_teacher_id, assistant_teacher_id",
@@ -413,7 +414,7 @@ export async function moveStudentAction(formData: FormData) {
     fail("That class has no assigned teacher yet.");
   }
 
-  const { count, error: countError } = await supabase
+  const { count, error: countError } = await adminClient
     .from("enrollments")
     .select("id", { count: "exact", head: true })
     .eq("class_id", targetClassId)
@@ -423,7 +424,7 @@ export async function moveStudentAction(formData: FormData) {
   if ((count ?? 0) >= targetClass.capacity)
     fail("That class is already at capacity.");
 
-  const { error } = await supabase
+  const { error } = await adminClient
     .from("enrollments")
     .update({
       class_id: targetClassId,
