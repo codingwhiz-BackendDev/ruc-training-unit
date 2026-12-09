@@ -7,8 +7,8 @@ import {
   GENDERS,
   PROGRAMME_IDS,
   ROLE_HOME,
+  ROLES,
   isOneOf,
-  type Role,
 } from "@/lib/portal/constants";
 import { createClient } from "@/lib/supabase/server";
 
@@ -51,14 +51,33 @@ export async function signInAction(
     return { error: "Invalid email or password." };
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role")
     .eq("id", data.user.id)
     .maybeSingle();
-  if (!profile) redirect("/auth/error");
 
-  redirect(ROLE_HOME[profile.role as Role]);
+  if (profileError) {
+    return {
+      error:
+        "Your Supabase sign-in succeeded, but we could not read your portal role. Check the profiles table permissions and RLS policies.",
+    };
+  }
+  if (!profile) {
+    return {
+      error:
+        "Your Supabase sign-in succeeded, but no matching profiles row was found. Ask the portal owner to create your profile and assign the admin role.",
+    };
+  }
+  const role = String(profile.role);
+  if (!isOneOf(ROLES, role)) {
+    return {
+      error:
+        "Your profile has an unrecognized role. Ask the portal owner to correct your role in the profiles table.",
+    };
+  }
+
+  redirect(ROLE_HOME[role]);
 }
 
 export async function signUpAction(
