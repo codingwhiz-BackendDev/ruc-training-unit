@@ -1,0 +1,39 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "RUC Training Department",
+    short_name: "RUC Training",
+    description: "Redeemer’s University Chapel of Power Training Department portal.",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait-primary",
+    background_color: "#f7f5ef",
+    theme_color: "#1d2f52",
+    lang: "en-NG",
+    categories: ["education", "lifestyle"],
+    icons: [
+      {
+        src: "/images/redeemers-university-logo.png",
+        sizes: "339x274",
+        type: "image/png",
+        purpose: "any",
+      },
+    ],
+    shortcuts: [
+      {
+        name: "Student sign in",
+        short_name: "Sign in",
+        url: "/auth/login",
+        icons: [{ src: "/images/redeemers-university-logo.png", sizes: "339x274" }],
+      },
+      {
+        name: "Create an account",
+        short_name: "Sign up",
+        url: "/auth/sign-up",
+        icons: [{ src: "/images/redeemers-university-logo.png", sizes: "339x274" }],
+      },
+    ],
+  };
+}
