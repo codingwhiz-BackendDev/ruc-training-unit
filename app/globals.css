@@ -563,7 +563,7 @@ html {
 .department-image::after {
     position: absolute;
     inset: 45% 0 0;
-    background: linear-gradient(0deg, oklch(0.15 0.02 160 / 38%), transparent);
+    background: linear-gradient(0deg, oklch(0.15 0.02 263 / 38%), transparent);
     content: "";
 }
 
@@ -724,7 +724,7 @@ html {
 .programme-image-overlay {
     position: absolute;
     inset: 40% 0 0;
-    background: linear-gradient(0deg, oklch(0.16 0.025 160 / 26%), transparent);
+    background: linear-gradient(0deg, oklch(0.16 0.025 263 / 26%), transparent);
     pointer-events: none;
 }
 
@@ -956,7 +956,7 @@ html {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(0deg, oklch(0.16 0.025 160 / 58%), transparent 55%),
+        linear-gradient(0deg, oklch(0.16 0.025 263 / 58%), transparent 55%),
         linear-gradient(90deg, transparent 72%, var(--deep));
 }
 
@@ -1231,7 +1231,7 @@ html {
         border: 1px solid var(--border);
         border-radius: 0.75rem;
         background: var(--background);
-        box-shadow: 0 18px 48px oklch(0.2 0.02 160 / 15%);
+        box-shadow: 0 18px 48px oklch(0.2 0.02 263 / 15%);
     }
 
     .mobile-navigation-panel > a,
@@ -1508,7 +1508,7 @@ html {
     .teacher-image-shade {
         background: linear-gradient(
             0deg,
-            oklch(0.16 0.025 160 / 42%),
+            oklch(0.16 0.025 263 / 42%),
             transparent 62%
         );
     }
@@ -2954,6 +2954,140 @@ html {
 
 .attendance-ring circle:last-child {
     stroke: #4f78bd;
+}
+
+/* Signature blue editorial treatment */
+.hero-section::after {
+    position: absolute;
+    z-index: 0;
+    inset: 1rem;
+    border: 1px solid color-mix(in oklch, var(--brass), transparent 78%);
+    content: "";
+    pointer-events: none;
+}
+.hero-image-motion .hero-image {
+    filter: saturate(0.78) contrast(1.06);
+}
+.hero-content,
+.hero-photo-caption {
+    z-index: 1;
+}
+.hero-shade {
+    background:
+        radial-gradient(
+            circle at 76% 28%,
+            oklch(0.52 0.12 250 / 18%),
+            transparent 28%
+        ),
+        linear-gradient(
+            90deg,
+            oklch(0.12 0.06 263 / 95%) 0%,
+            oklch(0.14 0.06 263 / 76%) 38%,
+            oklch(0.14 0.06 263 / 18%) 78%,
+            oklch(0.14 0.06 263 / 6%) 100%
+        ),
+        linear-gradient(0deg, oklch(0.1 0.05 263 / 70%), transparent 52%);
+}
+.hero-copy {
+    position: relative;
+}
+.hero-copy::before {
+    position: absolute;
+    top: -2rem;
+    left: 0;
+    width: 5rem;
+    height: 1px;
+    background: var(--brass);
+    content: "";
+}
+.hero-scroll svg {
+    animation: scroll-nudge 2.8s ease-in-out infinite;
+}
+@keyframes scroll-nudge {
+    0%,
+    100% {
+        transform: translateY(-2px);
+    }
+    50% {
+        transform: translateY(3px);
+    }
+}
+.journey-section {
+    position: relative;
+    overflow: hidden;
+}
+.journey-section::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 36%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, oklch(0.36 0.11 263 / 4%));
+    content: "";
+    pointer-events: none;
+}
+.journey-station {
+    transition: transform 260ms
+        var(--ease-premium, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.journey-station:hover {
+    transform: translateY(-4px);
+}
+.journey-image {
+    border: 1px solid color-mix(in oklch, var(--primary), transparent 85%);
+}
+.journey-content .button {
+    position: relative;
+    overflow: hidden;
+}
+.journey-content .button::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        105deg,
+        transparent 25%,
+        color-mix(in oklch, white, transparent 82%),
+        transparent 75%
+    );
+    content: "";
+    transform: translateX(-120%);
+    transition: transform 500ms
+        var(--ease-premium, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.journey-content .button:hover::after {
+    transform: translateX(120%);
+}
+.dashboard-browser {
+    transform: perspective(1400px) rotateY(-2deg) rotateX(1deg);
+    transition:
+        transform 500ms var(--ease-premium, cubic-bezier(0.22, 1, 0.36, 1)),
+        box-shadow 500ms ease;
+}
+.dashboard-browser:hover {
+    transform: perspective(1400px) rotateY(0) rotateX(0) translateY(-5px);
+    box-shadow: 0 2.5rem 5rem oklch(0.05 0.03 263 / 45%);
+}
+.testimonial {
+    transition:
+        transform 220ms var(--ease-premium, cubic-bezier(0.22, 1, 0.36, 1)),
+        background 220ms ease;
+}
+.testimonial:hover {
+    transform: translateY(-4px);
+    background: color-mix(in oklch, var(--secondary), white 22%);
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-scroll svg,
+    .journey-station {
+        animation: none;
+        transition: none;
+    }
+    .dashboard-browser,
+    .dashboard-browser:hover,
+    .testimonial:hover,
+    .journey-station:hover {
+        transform: none;
+    }
 }
 
 .auth-page {

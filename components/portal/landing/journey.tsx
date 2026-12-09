@@ -149,7 +149,9 @@ export function Journey({ programmes, stories }: JourneyProps) {
             d="M50 0 C50 120 50 180 50 300 S50 480 50 620 S50 820 50 1000"
             pathLength="1"
             className="journey-rail-progress"
-            style={{ pathLength: reduceMotion ? 1 : pathLength }}
+            initial={reduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
+            animate={reduceMotion ? { pathLength: 1 } : undefined}
+            style={reduceMotion ? undefined : { pathLength }}
           />
         </svg>
         <div className="journey-stations">
