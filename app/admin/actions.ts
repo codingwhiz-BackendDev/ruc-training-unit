@@ -235,7 +235,10 @@ export async function rebalanceProgrammeAction(formData: FormData) {
   // A class is eligible only when it is active and has at least one approved
   // teacher occupying either teaching slot.
   const eligibleClasses = (classes ?? []).filter(
-    (classRow) => classRow.head_teacher_id || classRow.assistant_teacher_id,
+    (classRow: {
+      head_teacher_id: string | null;
+      assistant_teacher_id: string | null;
+    }) => classRow.head_teacher_id || classRow.assistant_teacher_id,
   );
   const students = [...(enrollments ?? [])];
 
@@ -295,6 +298,148 @@ export async function rebalanceProgrammeAction(formData: FormData) {
   succeed(
     `Rebalanced. ${assignments.size} student${assignments.size === 1 ? "" : "s"} allocated among ${eligibleClasses.length} teacher-led class${eligibleClasses.length === 1 ? "" : "es"}.`,
   );
+}
+
+export async function assignTeacherToClassAction(formData: FormData) {
+  const admin = await requireRole("admin");
+  const teacherId = readUuid(formData, "teacher_id");
+  const classId = readUuid(formData, "class_id");
+  const appointmentRole = String(formData.get("appointment_role") ?? "");
+  if (
+    !teacherId ||
+    !classId ||
+    !isOneOf(["head", "assistant"] as const, appointmentRole)
+  ) {
+    fail("Choose a teacher, class and teaching role.");
+  }
+
+  const supabase = await createClient();
+  const { data: teacher } = await supabase
+    .from("profiles")
+    .select("id, role")
+    .eq("id", teacherId)
+    .maybeSingle();
+  if (!teacher || teacher.role !== "teacher")
+    fail("That profile is not a teacher.");
+
+  const { data: classRow, error: classError } = await supabase
+    .from("classes")
+    .select("id, is_active, head_teacher_id, assistant_teacher_id")
+    .eq("id", classId)
+    .maybeSingle();
+  if (classError || !classRow || !classRow.is_active) {
+    fail("Choose an active class.");
+  }
+
+  const slot =
+    appointmentRole === "head" ? "head_teacher_id" : "assistant_teacher_id";
+  const otherSlot =
+    appointmentRole === "head" ? "assistant_teacher_id" : "head_teacher_id";
+  if (classRow[otherSlot] === teacherId) {
+    fail("That teacher already has the other role in this class.");
+  }
+
+  // Admin assignment is an intentional switch: remove this teacher from any
+  // previous class slots, then place them in the selected class and role.
+  for (const teacherSlot of [
+    "head_teacher_id",
+    "assistant_teacher_id",
+  ] as const) {
+    const { error } = await supabase
+      .from("classes")
+      .update({ [teacherSlot]: null })
+      .eq(teacherSlot, teacherId);
+    if (error) fail(error.message);
+  }
+  const { error: assignError } = await supabase
+    .from("classes")
+    .update({ [slot]: teacherId })
+    .eq("id", classId);
+  if (assignError) fail(assignError.message);
+
+  await recordAuditLog(supabase, admin.id, {
+    action: "teacher.class_assigned",
+    entity: "class",
+    entityId: classId,
+    details: { teacher_id: teacherId, appointment_role: appointmentRole },
+  });
+  succeed("Teacher assigned. Any previous class assignment was switched.");
+}
+
+export async function moveStudentAction(formData: FormData) {
+  const admin = await requireRole("admin");
+  const enrollmentId = readUuid(formData, "enrollment_id");
+  const targetClassId = String(formData.get("class_id") ?? "");
+  if (!enrollmentId) fail("That student placement could not be found.");
+
+  const supabase = await createClient();
+  const { data: enrollment, error: enrollmentError } = await supabase
+    .from("enrollments")
+    .select("id, student_id, programme_id")
+    .eq("id", enrollmentId)
+    .maybeSingle();
+  if (enrollmentError || !enrollment)
+    fail("That student placement could not be found.");
+
+  if (!targetClassId) {
+    const { error } = await supabase
+      .from("enrollments")
+      .update({ class_id: null, status: "waitlisted", allocated_at: null })
+      .eq("id", enrollmentId);
+    if (error) fail(error.message);
+    await recordAuditLog(supabase, admin.id, {
+      action: "student.waitlisted",
+      entity: "enrollment",
+      entityId: enrollmentId,
+      details: { student_id: enrollment.student_id },
+    });
+    succeed("Student moved to the waiting list.");
+  }
+
+  if (!UUID_PATTERN.test(targetClassId)) fail("Choose a valid target class.");
+  const { data: targetClass, error: classError } = await supabase
+    .from("classes")
+    .select(
+      "id, programme_id, capacity, is_active, head_teacher_id, assistant_teacher_id",
+    )
+    .eq("id", targetClassId)
+    .maybeSingle();
+  if (classError || !targetClass || !targetClass.is_active)
+    fail("Choose an active class.");
+  if (targetClass.programme_id !== enrollment.programme_id) {
+    fail("Students can only be moved within their selected programme.");
+  }
+  if (!targetClass.head_teacher_id && !targetClass.assistant_teacher_id) {
+    fail("That class has no assigned teacher yet.");
+  }
+
+  const { count, error: countError } = await supabase
+    .from("enrollments")
+    .select("id", { count: "exact", head: true })
+    .eq("class_id", targetClassId)
+    .eq("status", "allocated")
+    .neq("id", enrollmentId);
+  if (countError) fail(countError.message);
+  if ((count ?? 0) >= targetClass.capacity)
+    fail("That class is already at capacity.");
+
+  const { error } = await supabase
+    .from("enrollments")
+    .update({
+      class_id: targetClassId,
+      status: "allocated",
+      allocated_at: new Date().toISOString(),
+    })
+    .eq("id", enrollmentId);
+  if (error) fail(error.message);
+
+  await recordAuditLog(supabase, admin.id, {
+    action: "student.class_moved",
+    entity: "enrollment",
+    entityId: enrollmentId,
+    details: { student_id: enrollment.student_id, class_id: targetClassId },
+  });
+  succeed("Student placement updated.");
 }
 
 export async function createAnnouncementAction(formData: FormData) {
