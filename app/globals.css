@@ -2759,6 +2759,105 @@ html {
         flex-direction: column;
     }
 }
+.portal-workspace {
+    background:
+        radial-gradient(
+            circle at 100% 0%,
+            color-mix(in oklch, var(--primary), transparent 94%),
+            transparent 28rem
+        ),
+        var(--background);
+}
+
+.portal-main {
+    position: relative;
+}
+
+.portal-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.8rem;
+    border-bottom: 1px solid
+        color-mix(in oklch, var(--primary), var(--border) 82%);
+}
+
+.portal-eyebrow {
+    margin: 0 0 0.65rem;
+    color: var(--primary);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.portal-page-title {
+    max-width: 48rem;
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.1rem, 5vw, 4rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+}
+
+.portal-page-subtitle {
+    max-width: 38rem;
+    margin: 0.9rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.98rem;
+}
+
+.portal-header-status {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid color-mix(in oklch, var(--primary), transparent 78%);
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--primary), transparent 94%);
+    color: var(--primary);
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.portal-status-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #2bb673;
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, #2bb673, transparent 82%);
+}
+
+.portal-workspace .card {
+    border-color: color-mix(in oklch, var(--primary), var(--border) 84%);
+    border-radius: 1rem;
+    box-shadow: 0 0.8rem 2.2rem oklch(0.18 0.04 263 / 5%);
+}
+
+.portal-workspace .card-header {
+    padding-bottom: 0.85rem;
+}
+
+.portal-workspace .card-title {
+    letter-spacing: -0.02em;
+}
+
+@media (max-width: 640px) {
+    .portal-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 1.5rem;
+    }
+    .portal-header-status {
+        order: -1;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .journey-image img {
         transition: none;

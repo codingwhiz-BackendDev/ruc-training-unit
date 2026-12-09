@@ -127,24 +127,36 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-4">
-        <p className="text-sm text-muted-foreground">Training Department</p>
-        <h1 className="text-4xl font-semibold">Administration</h1>
-        <nav aria-label="Admin sections">
-          <ul className="flex flex-wrap gap-2 text-sm">
-            {SECTION_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="inline-flex rounded-full border border-border px-3 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+      <header className="portal-page-header">
+        <div>
+          <p className="portal-eyebrow">Training Department · Operations</p>
+          <h1 className="portal-page-title">
+            Administration, with a clear view.
+          </h1>
+          <p className="portal-page-subtitle">
+            Manage people, teacher-led classes, placements and communications
+            from one workspace.
+          </p>
+        </div>
+        <div className="portal-header-status">
+          <span className="portal-status-dot" />
+          Admin access
+        </div>
       </header>
+      <nav aria-label="Admin sections">
+        <ul className="flex flex-wrap gap-2 text-sm">
+          {SECTION_LINKS.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                className="inline-flex rounded-full border border-border px-3 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       <Notice notice={notice} error={error} />
 

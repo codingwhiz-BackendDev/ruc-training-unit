@@ -86,11 +86,20 @@ export default async function StudentPage({ searchParams }: StudentPageProps) {
 
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <p className="text-sm text-muted-foreground">Student dashboard</p>
-        <h1 className="text-4xl font-semibold">
-          {profile.full_name || "Welcome"}
-        </h1>
+      <header className="portal-page-header">
+        <div>
+          <p className="portal-eyebrow">Student workspace</p>
+          <h1 className="portal-page-title">
+            Welcome back, {profile.full_name || "student"}.
+          </h1>
+          <p className="portal-page-subtitle">
+            Your class, attendance and department updates in one place.
+          </p>
+        </div>
+        <div className="portal-header-status">
+          <span className="portal-status-dot" />
+          Portal active
+        </div>
       </header>
 
       <Notice notice={notice} error={error} />
