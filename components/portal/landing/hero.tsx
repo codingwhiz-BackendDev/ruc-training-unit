@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, CalendarDays } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
 type HeroProps = {
@@ -62,6 +62,29 @@ export function Hero({ programmeNames }: HeroProps) {
               Explore Classes
             </Link>
           </div>
+        </div>
+
+        <div
+          className="hero-float-card hero-float-card-one intro-rise"
+          style={{ "--delay": "260ms" } as CSSProperties}
+        >
+          <span className="hero-card-icon">
+            <BookOpen aria-hidden="true" className="size-4" />
+          </span>
+          <span>
+            <strong>Learn together</strong>
+            <small>Scripture · Community · Growth</small>
+          </span>
+        </div>
+        <div
+          className="hero-float-card hero-float-card-two intro-rise"
+          style={{ "--delay": "360ms" } as CSSProperties}
+        >
+          <CalendarDays aria-hidden="true" className="size-4" />
+          <span>
+            <strong>Sunday sessions</strong>
+            <small>Find your place to belong</small>
+          </span>
         </div>
 
         <div

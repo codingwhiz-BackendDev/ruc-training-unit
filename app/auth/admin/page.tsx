@@ -19,6 +19,12 @@ export default async function AdminSignInPage() {
       description="Enter the administrator access password to open the admin dashboard."
     >
       <AdminSignInForm />
+      <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
+        Administrator access is provisioned by the portal owner. If the site
+        says no administrator is set up, an authenticated Supabase user still
+        needs a row in <code className="font-mono">profiles</code> with the
+        <code className="ml-1 font-mono">admin</code> role.
+      </p>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Not an administrator?{" "}
         <Link

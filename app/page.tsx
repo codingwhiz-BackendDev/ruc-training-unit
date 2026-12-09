@@ -12,6 +12,7 @@ import { ProgrammeCard } from "@/components/portal/programme-card";
 import { Hero } from "@/components/portal/landing/hero";
 import { Questions } from "@/components/portal/landing/questions";
 import { StartSteps } from "@/components/portal/landing/start-steps";
+import { DashboardShowcase } from "@/components/portal/landing/dashboard-showcase";
 import { SiteHeader } from "@/components/portal/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { PROGRAMME_STORIES, START_STEPS } from "@/lib/portal/landing-content";
@@ -164,6 +165,8 @@ export default async function HomePage() {
         </section>
 
         <StartSteps />
+
+        <DashboardShowcase />
 
         <section aria-labelledby="why-heading" className="why-section">
           <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 md:py-28">
