@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { SiteHeader } from "./site-header";
 
@@ -9,38 +10,42 @@ type AuthShellProps = {
 
 export function AuthShell({ title, description, children }: AuthShellProps) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="auth-page flex min-h-dvh flex-col">
       <SiteHeader />
-      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
-        <div className="grid w-full max-w-6xl overflow-hidden rounded-3xl border border-border bg-card shadow-xl lg:grid-cols-[0.9fr_1.1fr]">
-          <aside className="relative flex min-h-64 flex-col justify-end overflow-hidden p-7 text-white sm:min-h-80 lg:min-h-[min(820px,calc(100dvh-8rem))] lg:p-10">
+      <main className="auth-main flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
+        <div className="auth-card grid w-full max-w-6xl overflow-hidden rounded-3xl border border-border bg-card shadow-xl lg:grid-cols-[0.9fr_1.1fr]">
+          <aside className="auth-aside relative flex min-h-64 flex-col justify-end overflow-hidden p-7 text-white sm:min-h-80 lg:min-h-[min(820px,calc(100dvh-8rem))] lg:p-10">
             <div
               role="img"
               aria-label="A teacher leading a learning session in a Nigerian classroom"
               className="absolute inset-0 bg-cover bg-center"
               style={{
                 backgroundImage:
-                  'linear-gradient(180deg, rgb(16 32 25 / 10%) 5%, rgb(16 32 25 / 88%) 100%), url("https://images.pexels.com/photos/39909710/pexels-photo-39909710.jpeg?auto=compress&cs=tinysrgb&w=1400")',
+                  'linear-gradient(180deg, rgb(13 22 58 / 12%) 5%, rgb(13 22 58 / 90%) 100%), url("/images/group-bible-study.jpg")',
               }}
             />
-            <div className="relative z-10 max-w-sm space-y-3">
+            <div className="auth-aside-copy relative z-10 max-w-sm space-y-4">
+              <span className="auth-crest">
+                <Image
+                  src="/images/redeemers-university-logo.png"
+                  alt="Redeemer’s University crest"
+                  width={88}
+                  height={76}
+                  priority
+                />
+              </span>
               <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
-                RCCG Training Portal
+                Redeemer’s University
+              </p>
+              <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
+                Chapel of Power · Training Department
               </p>
               <p className="font-serif text-3xl leading-tight sm:text-4xl">
-                Grow in faith. Learn together. Serve with purpose.
+                Rooted in the Word. Ready to serve.
               </p>
-              <a
-                href="https://www.pexels.com/photo/interactive-teaching-session-in-a-nigerian-classroom-39909710/"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-block text-xs text-white/75 underline underline-offset-4 hover:text-white"
-              >
-                Nigerian classroom photo by QS.Pexel on Pexels
-              </a>
             </div>
           </aside>
-          <section className="flex items-start justify-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
+          <section className="auth-form-panel flex items-start justify-center px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
             <div className="w-full max-w-xl space-y-6">
               <div className="space-y-2">
                 <h1 className="text-3xl font-semibold">{title}</h1>

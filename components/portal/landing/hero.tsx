@@ -28,23 +28,25 @@ export function Hero({ programmeNames }: HeroProps) {
             className="hero-kicker intro-rise"
             style={{ "--delay": "0ms" } as CSSProperties}
           >
-            <span className="hero-kicker-line" /> RUC Training Department
+            <span className="hero-kicker-line" /> Redeemer’s University Chapel
+            of Power · Training Department
           </p>
           <h1
             id="hero-heading"
             className="hero-title intro-rise"
             style={{ "--delay": "100ms" } as CSSProperties}
           >
-            Grow deeper.
+            Rooted in the Word.
             <br />
-            <em>Live with purpose.</em>
+            <em>Ready to serve.</em>
           </h1>
           <p
             className="hero-description intro-rise"
             style={{ "--delay": "200ms" } as CSSProperties}
           >
-            A place to know the Word, grow in faith and discover how you’re
-            called to serve.
+            The Training Department of Redeemer’s University Chapel of Power
+            equips students to grow in God’s Word, live out their faith and
+            serve with purpose.
           </p>
           <div
             className="hero-actions intro-rise"

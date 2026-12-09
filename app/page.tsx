@@ -61,16 +61,17 @@ export default async function HomePage() {
           <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
             <div className="reveal-copy max-w-xl space-y-6">
               <p className="eyebrow">
-                <span className="eyebrow-mark" />A place to grow, together
+                <span className="eyebrow-mark" />
+                Redeemer’s University Chapel of Power
               </p>
               <h2 id="department-heading" className="section-heading">
-                Faith is a journey.{" "}
-                <span className="text-primary">You don’t walk it alone.</span>
+                Rooted in the Word.{" "}
+                <span className="text-primary">Ready to serve.</span>
               </h2>
               <p className="max-w-lg text-lg leading-8 text-muted-foreground">
-                The RUC Training Department helps students build a strong
-                foundation in the Word, understand the life of the church and
-                grow into purposeful service.
+                The Training Department at Redeemer’s University Chapel of Power
+                helps students build a strong foundation in the Word, understand
+                the life of the church and grow into purposeful service.
               </p>
               <p className="max-w-lg leading-7 text-muted-foreground">
                 Find a class for your season, learn with a dedicated teacher and
@@ -292,10 +293,17 @@ export default async function HomePage() {
       <footer className="site-footer">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
           <Link href="/" className="footer-brand">
-            <span className="brand-monogram">R</span>
+            <span className="brand-logo-frame footer-logo-frame">
+              <Image
+                src="/images/redeemers-university-logo.png"
+                alt=""
+                width={42}
+                height={36}
+              />
+            </span>
             <span>
-              <strong>RUC</strong>
-              <small>Training Portal</small>
+              <strong>Redeemer’s University</strong>
+              <small>Chapel of Power · Training Department</small>
             </span>
           </Link>
           <nav aria-label="Footer" className="footer-links">
@@ -305,7 +313,7 @@ export default async function HomePage() {
             <Link href="/auth/login">Sign in</Link>
           </nav>
           <p className="text-sm text-muted-foreground">
-            Growing in faith. Serving with purpose.
+            Redeemer’s University Chapel of Power · Training Department
           </p>
         </div>
       </footer>

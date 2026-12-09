@@ -5,7 +5,9 @@ import { SignUpForm } from "@/components/portal/sign-up-form";
 import { ROLE_HOME } from "@/lib/portal/constants";
 import { getCurrentProfile } from "@/lib/portal/session";
 
-export const metadata = { title: "Register | Training Portal" };
+export const metadata = {
+  title: "Register | Chapel of Power Training Department",
+};
 
 type SignUpPageProps = {
   searchParams: Promise<{ programme?: string }>;

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { signOutAction } from "@/app/auth/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -22,12 +23,20 @@ export async function SiteHeader() {
         <Link
           href="/"
           className="header-brand"
-          aria-label="RUC Training Portal home"
+          aria-label="Redeemer’s University Chapel of Power Training Department home"
         >
-          <span className="brand-monogram">R</span>
+          <span className="brand-logo-frame">
+            <Image
+              src="/images/redeemers-university-logo.png"
+              alt=""
+              width={42}
+              height={36}
+              priority
+            />
+          </span>
           <span className="brand-wordmark">
-            <strong>RUC</strong>
-            <small>Training Portal</small>
+            <strong>Redeemer’s University</strong>
+            <small>Chapel of Power · Training Department</small>
           </span>
         </Link>
 

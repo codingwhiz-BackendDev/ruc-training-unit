@@ -166,7 +166,7 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
               <Input id="faculty" name="faculty" maxLength={120} />
             </div>
             <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="academic_level">Academic level</Label>
+              <Label htmlFor="academic_level">University level</Label>
               <select
                 id="academic_level"
                 name="academic_level"
@@ -175,11 +175,11 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
                 className={selectClassName}
               >
                 <option value="" disabled>
-                  Select your level
+                  Select your university level
                 </option>
                 {ACADEMIC_LEVELS.map((level) => (
                   <option key={level} value={level}>
-                    {level === "Postgraduate" ? level : `${level} Level`}
+                    {`${level} Level`}
                   </option>
                 ))}
               </select>
