@@ -19,9 +19,12 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
               role="img"
               aria-label="A teacher leading a learning session in a Nigerian classroom"
               className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: 'url("/images/group-bible-study.jpg")' }}
+              style={{ backgroundImage: 'url("/images/bible-study-hero.jpg")' }}
             />
-            <div aria-hidden="true" className="auth-aside-scrim absolute inset-0" />
+            <div
+              aria-hidden="true"
+              className="auth-aside-scrim absolute inset-0"
+            />
             <div className="auth-aside-copy relative z-10 max-w-sm space-y-4">
               <span className="auth-crest">
                 <Image

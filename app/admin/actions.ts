@@ -1,186 +1,222 @@
-'use server'
+"use server";
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-import { recordAuditLog } from '@/lib/portal/audit'
-import { ANNOUNCEMENT_AUDIENCES, PROGRAMME_IDS, isOneOf } from '@/lib/portal/constants'
-import { pathWithMessage } from '@/lib/portal/redirects'
-import { requireRole } from '@/lib/portal/session'
-import { createClient } from '@/lib/supabase/server'
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { recordAuditLog } from "@/lib/portal/audit";
+import {
+  ANNOUNCEMENT_AUDIENCES,
+  CLASS_START_TIME,
+  PROGRAMME_IDS,
+  isOneOf,
+} from "@/lib/portal/constants";
+import { pathWithMessage } from "@/lib/portal/redirects";
+import { requireRole } from "@/lib/portal/session";
+import { createClient } from "@/lib/supabase/server";
 
-const ADMIN_PATH = '/admin'
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const APPLICATION_DECISIONS = ['approved', 'rejected', 'suspended'] as const
-const APPOINTMENT_DECISIONS = ['approved', 'rejected'] as const
+const ADMIN_PATH = "/admin";
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const APPLICATION_DECISIONS = ["approved", "rejected", "suspended"] as const;
+const APPOINTMENT_DECISIONS = ["approved", "rejected"] as const;
 
 function fail(message: string): never {
-  redirect(pathWithMessage(ADMIN_PATH, { error: message }))
+  redirect(pathWithMessage(ADMIN_PATH, { error: message }));
 }
 
 function succeed(message: string): never {
-  revalidatePath(ADMIN_PATH)
-  redirect(pathWithMessage(ADMIN_PATH, { notice: message }))
+  revalidatePath(ADMIN_PATH);
+  redirect(pathWithMessage(ADMIN_PATH, { notice: message }));
 }
 
 function readUuid(formData: FormData, key: string) {
-  const value = String(formData.get(key) ?? '')
-  return UUID_PATTERN.test(value) ? value : null
+  const value = String(formData.get(key) ?? "");
+  return UUID_PATTERN.test(value) ? value : null;
 }
 
 function readNote(formData: FormData) {
-  return String(formData.get('review_note') ?? '').trim().slice(0, 1000) || null
+  return (
+    String(formData.get("review_note") ?? "")
+      .trim()
+      .slice(0, 1000) || null
+  );
 }
 
 export async function reviewTeacherApplicationAction(formData: FormData) {
-  const admin = await requireRole('admin')
-  const applicationId = readUuid(formData, 'application_id')
-  const decision = String(formData.get('decision') ?? '')
+  const admin = await requireRole("admin");
+  const applicationId = readUuid(formData, "application_id");
+  const decision = String(formData.get("decision") ?? "");
   if (!applicationId || !isOneOf(APPLICATION_DECISIONS, decision)) {
-    fail('That application decision could not be processed.')
+    fail("That application decision could not be processed.");
   }
 
-  const reviewNote = readNote(formData)
-  const supabase = await createClient()
+  const reviewNote = readNote(formData);
+  const supabase = await createClient();
   const { error } = await supabase
-    .from('teacher_applications')
+    .from("teacher_applications")
     .update({
       status: decision,
       review_note: reviewNote,
       reviewed_by: admin.id,
       reviewed_at: new Date().toISOString(),
     })
-    .eq('id', applicationId)
-  if (error) fail(error.message)
+    .eq("id", applicationId);
+  if (error) fail(error.message);
 
   await recordAuditLog(supabase, admin.id, {
     action: `teacher_application.${decision}`,
-    entity: 'teacher_application',
+    entity: "teacher_application",
     entityId: applicationId,
     details: { review_note: reviewNote },
-  })
-  succeed('Application updated.')
+  });
+  succeed("Application updated.");
 }
 
 export async function reviewTeacherAppointmentAction(formData: FormData) {
-  const admin = await requireRole('admin')
-  const assignmentId = readUuid(formData, 'assignment_id')
-  const decision = String(formData.get('decision') ?? '')
+  const admin = await requireRole("admin");
+  const assignmentId = readUuid(formData, "assignment_id");
+  const decision = String(formData.get("decision") ?? "");
   if (!assignmentId || !isOneOf(APPOINTMENT_DECISIONS, decision)) {
-    fail('That appointment decision could not be processed.')
+    fail("That appointment decision could not be processed.");
   }
 
-  const reviewNote = readNote(formData)
-  const supabase = await createClient()
+  const reviewNote = readNote(formData);
+  const supabase = await createClient();
   const { error } = await supabase
-    .from('teacher_assignments')
+    .from("teacher_assignments")
     .update({
       status: decision,
       review_note: reviewNote,
       reviewed_by: admin.id,
       reviewed_at: new Date().toISOString(),
     })
-    .eq('id', assignmentId)
-  if (error) fail(error.message)
+    .eq("id", assignmentId);
+  if (error) fail(error.message);
 
   await recordAuditLog(supabase, admin.id, {
     action: `teacher_appointment.${decision}`,
-    entity: 'teacher_assignment',
+    entity: "teacher_assignment",
     entityId: assignmentId,
     details: { review_note: reviewNote },
-  })
-  succeed('Appointment updated.')
+  });
+  succeed("Appointment updated.");
 }
 
 export async function saveClassAction(formData: FormData) {
-  const admin = await requireRole('admin')
-  const classId = readUuid(formData, 'class_id')
-  const name = String(formData.get('name') ?? '').trim()
-  const venue = String(formData.get('venue') ?? '').trim()
-  const startTime = String(formData.get('start_time') ?? '')
-  const capacity = Number(formData.get('capacity'))
-  const isActive = formData.get('is_active') === 'on'
+  const admin = await requireRole("admin");
+  const classId = readUuid(formData, "class_id");
+  const name = String(formData.get("name") ?? "").trim();
+  const venue = String(formData.get("venue") ?? "").trim();
+  const capacity = Number(formData.get("capacity"));
+  const isActive = formData.get("is_active") === "on";
 
-  if (!classId) fail('That class could not be found.')
-  if (name.length < 2 || name.length > 80) fail('Class names must be between 2 and 80 characters.')
-  if (venue.length < 2 || venue.length > 120) fail('Venues must be between 2 and 120 characters.')
-  if (!/^\d{2}:\d{2}$/.test(startTime)) fail('Choose a start time.')
+  if (!classId) fail("That class could not be found.");
+  if (name.length < 2 || name.length > 80)
+    fail("Class names must be between 2 and 80 characters.");
+  if (venue.length < 2 || venue.length > 120)
+    fail("Venues must be between 2 and 120 characters.");
+  // The department has one fixed Sunday start time for every class.
+  const startTime = CLASS_START_TIME;
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > 500) {
-    fail('Capacity must be a whole number from 1 to 500.')
+    fail("Capacity must be a whole number from 1 to 500.");
   }
 
-  const supabase = await createClient()
+  const supabase = await createClient();
   const { count, error: countError } = await supabase
-    .from('enrollments')
-    .select('id', { count: 'exact', head: true })
-    .eq('class_id', classId)
-    .eq('status', 'allocated')
-  if (countError) fail(countError.message)
+    .from("enrollments")
+    .select("id", { count: "exact", head: true })
+    .eq("class_id", classId)
+    .eq("status", "allocated");
+  if (countError) fail(countError.message);
 
-  const allocated = count ?? 0
+  const allocated = count ?? 0;
   if (capacity < allocated) {
-    fail(`This class already has ${allocated} allocated students. Set a capacity of at least ${allocated}.`)
+    fail(
+      `This class already has ${allocated} allocated students. Set a capacity of at least ${allocated}.`,
+    );
   }
   if (!isActive && allocated > 0) {
-    fail('Rebalance the programme before deactivating a class that still has students.')
+    fail(
+      "Rebalance the programme before deactivating a class that still has students.",
+    );
   }
 
   const { error } = await supabase
-    .from('classes')
-    .update({ name, venue, start_time: startTime, capacity, is_active: isActive })
-    .eq('id', classId)
-  if (error) fail(error.message)
+    .from("classes")
+    .update({
+      name,
+      venue,
+      start_time: startTime,
+      capacity,
+      is_active: isActive,
+    })
+    .eq("id", classId);
+  if (error) fail(error.message);
 
   await recordAuditLog(supabase, admin.id, {
-    action: 'class.updated',
-    entity: 'class',
+    action: "class.updated",
+    entity: "class",
     entityId: classId,
-    details: { name, venue, start_time: startTime, capacity, is_active: isActive },
-  })
-  succeed('Class saved.')
+    details: {
+      name,
+      venue,
+      start_time: CLASS_START_TIME,
+      capacity,
+      is_active: isActive,
+    },
+  });
+  succeed("Class saved.");
 }
 
 export async function rebalanceProgrammeAction(formData: FormData) {
-  const admin = await requireRole('admin')
-  const programmeId = String(formData.get('programme_id') ?? '')
-  if (!isOneOf(PROGRAMME_IDS, programmeId)) fail('Choose a valid programme to rebalance.')
+  const admin = await requireRole("admin");
+  const programmeId = String(formData.get("programme_id") ?? "");
+  if (!isOneOf(PROGRAMME_IDS, programmeId))
+    fail("Choose a valid programme to rebalance.");
 
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('rebalance_programme', { p_programme: programmeId })
-  if (error) fail(error.message)
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("rebalance_programme", {
+    p_programme: programmeId,
+  });
+  if (error) fail(error.message);
 
-  const studentsMoved = Number(data ?? 0)
+  const studentsMoved = Number(data ?? 0);
   await recordAuditLog(supabase, admin.id, {
-    action: 'programme.rebalanced',
-    entity: 'programme',
+    action: "programme.rebalanced",
+    entity: "programme",
     entityId: programmeId,
     details: { students_moved: studentsMoved },
-  })
-  succeed(`Rebalanced. ${studentsMoved} student${studentsMoved === 1 ? '' : 's'} changed class or waiting-list position.`)
+  });
+  succeed(
+    `Rebalanced. ${studentsMoved} student${studentsMoved === 1 ? "" : "s"} changed class or waiting-list position.`,
+  );
 }
 
 export async function createAnnouncementAction(formData: FormData) {
-  const admin = await requireRole('admin')
-  const title = String(formData.get('title') ?? '').trim()
-  const body = String(formData.get('body') ?? '').trim()
-  const audience = String(formData.get('audience') ?? '')
+  const admin = await requireRole("admin");
+  const title = String(formData.get("title") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  const audience = String(formData.get("audience") ?? "");
 
-  if (title.length < 3 || title.length > 150) fail('Titles must be between 3 and 150 characters.')
-  if (body.length < 3 || body.length > 5000) fail('Messages must be between 3 and 5,000 characters.')
-  if (!isOneOf(ANNOUNCEMENT_AUDIENCES, audience)) fail('Choose who should see this announcement.')
+  if (title.length < 3 || title.length > 150)
+    fail("Titles must be between 3 and 150 characters.");
+  if (body.length < 3 || body.length > 5000)
+    fail("Messages must be between 3 and 5,000 characters.");
+  if (!isOneOf(ANNOUNCEMENT_AUDIENCES, audience))
+    fail("Choose who should see this announcement.");
 
-  const supabase = await createClient()
+  const supabase = await createClient();
   const { data, error } = await supabase
-    .from('announcements')
+    .from("announcements")
     .insert({ title, body, audience, created_by: admin.id })
-    .select('id')
-    .single()
-  if (error) fail(error.message)
+    .select("id")
+    .single();
+  if (error) fail(error.message);
 
   await recordAuditLog(supabase, admin.id, {
-    action: 'announcement.published',
-    entity: 'announcement',
+    action: "announcement.published",
+    entity: "announcement",
     entityId: (data as { id: string } | null)?.id ?? null,
     details: { audience },
-  })
-  succeed('Announcement published.')
+  });
+  succeed("Announcement published.");
 }

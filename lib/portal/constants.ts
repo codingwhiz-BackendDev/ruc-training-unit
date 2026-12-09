@@ -7,6 +7,9 @@ export const PROGRAMME_LABELS: Record<ProgrammeId, string> = {
   workers: "Workers in Training",
 };
 
+/** All Training Department classes meet at the same Sunday start time. */
+export const CLASS_START_TIME = "06:45";
+
 export const ACADEMIC_LEVELS = [
   "100",
   "200",

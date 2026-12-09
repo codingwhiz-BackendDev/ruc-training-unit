@@ -138,18 +138,27 @@ export async function signUpAction(
   }
 
   const requestHeaders = await headers();
-  const origin =
-    requestHeaders.get("origin") ??
-    `https://${requestHeaders.get("host") ?? ""}`;
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? origin;
+  const forwardedHost =
+    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const forwardedProto = requestHeaders.get("x-forwarded-proto") ?? "https";
+  const requestOrigin = requestHeaders.get("origin");
+  const derivedOrigin = forwardedHost
+    ? `${forwardedProto}://${forwardedHost}`
+    : requestOrigin;
+  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(
+    /\/$/,
+    "",
+  );
+  const siteUrl = configuredSiteUrl?.startsWith("http")
+    ? configuredSiteUrl
+    : (derivedOrigin ?? "http://localhost:3000");
   const supabase = await createClient();
 
   const { error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${siteUrl}/auth/callback`,
+      emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent("/student")}`,
       data: {
         full_name: fullName,
         registration_intent: role,
@@ -176,7 +185,8 @@ export async function signUpAction(
   );
 }
 
-const ADMIN_PASSWORD_ERROR = "That administrator access password is not correct.";
+const ADMIN_PASSWORD_ERROR =
+  "That administrator access password is not correct.";
 const ADMIN_NOT_CONFIGURED_ERROR =
   "Administrator sign-in is not configured for this site.";
 const ADMIN_NOT_SET_UP_ERROR =
@@ -221,8 +231,10 @@ export async function adminSignInAction(
   const email = adminUser?.user?.email;
   if (userError || !email) return { error: ADMIN_NOT_CONFIGURED_ERROR };
 
-  const { data: link, error: linkError } =
-    await admin.auth.admin.generateLink({ type: "magiclink", email });
+  const { data: link, error: linkError } = await admin.auth.admin.generateLink({
+    type: "magiclink",
+    email,
+  });
   const tokenHash = link?.properties?.hashed_token;
   if (linkError || !tokenHash) return { error: ADMIN_SIGN_IN_FAILED_ERROR };
 

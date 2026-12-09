@@ -7,9 +7,25 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
   title: "Chapel of Power | Training Department",
   description:
     "Redeemer’s University Chapel of Power Training Department — grow in God’s Word through Believers, Baptismal and Workers in Training programmes.",
+  openGraph: {
+    title: "Chapel of Power | Training Department",
+    description: "A guided journey through Scripture, community and service.",
+    type: "website",
+    images: [
+      {
+        url: "/images/group-bible-study.jpg",
+        width: 1500,
+        height: 1000,
+        alt: "Students studying the Bible together",
+      },
+    ],
+  },
   generator: "v0.app",
   icons: {
     icon: [

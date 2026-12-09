@@ -81,7 +81,7 @@ export async function SiteHeader() {
                   className={buttonVariants({ size: "sm" })}
                 >
                   {primaryLabel}
-                  <span aria-hidden="true">↗</span>
+                  <span aria-hidden="true">→</span>
                 </Link>
               </>
             )}

@@ -50,7 +50,6 @@ export function ProgrammeCard({
         </div>
 
         <div className="programme-footer">
-          <p>{story.rhythm}</p>
           <Link
             href={`/auth/sign-up?programme=${programme.id}`}
             className={buttonVariants({ size: "lg" })}
