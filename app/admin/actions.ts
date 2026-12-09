@@ -81,6 +81,44 @@ export async function reviewTeacherAppointmentAction(formData: FormData) {
 
   const reviewNote = readNote(formData);
   const supabase = await createClient();
+  const { data: assignment, error: assignmentError } = await supabase
+    .from("teacher_assignments")
+    .select("id, teacher_id, class_id, appointment_role, status")
+    .eq("id", assignmentId)
+    .maybeSingle();
+  if (assignmentError || !assignment)
+    fail("That appointment request could not be found.");
+
+  if (decision === "approved") {
+    const { data: classRow, error: classError } = await supabase
+      .from("classes")
+      .select("id, is_active, head_teacher_id, assistant_teacher_id")
+      .eq("id", assignment.class_id)
+      .maybeSingle();
+    if (classError || !classRow || !classRow.is_active)
+      fail("That class is no longer active.");
+
+    const assignedTeacherId =
+      assignment.appointment_role === "head"
+        ? classRow.head_teacher_id
+        : classRow.assistant_teacher_id;
+    if (assignedTeacherId && assignedTeacherId !== assignment.teacher_id) {
+      fail(
+        "That teaching role is already filled. Decline this request or choose another class.",
+      );
+    }
+
+    const slot =
+      assignment.appointment_role === "head"
+        ? "head_teacher_id"
+        : "assistant_teacher_id";
+    const { error: classUpdateError } = await supabase
+      .from("classes")
+      .update({ [slot]: assignment.teacher_id })
+      .eq("id", assignment.class_id);
+    if (classUpdateError) fail(classUpdateError.message);
+  }
+
   const { error } = await supabase
     .from("teacher_assignments")
     .update({

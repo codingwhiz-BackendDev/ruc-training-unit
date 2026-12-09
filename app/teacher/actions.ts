@@ -31,6 +31,20 @@ export async function requestAppointmentAction(formData: FormData) {
   }
 
   const supabase = await createClient();
+  const { data: classRow, error: classError } = await supabase
+    .from("classes")
+    .select("id")
+    .eq("id", classId)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (classError || !classRow) {
+    redirect(
+      pathWithMessage(APPOINTMENTS_PATH, {
+        error: "Choose an active class from the list.",
+      }),
+    );
+  }
+
   const { error } = await supabase.from("teacher_assignments").insert({
     teacher_id: profile.id,
     class_id: classId,
