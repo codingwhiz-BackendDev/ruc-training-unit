@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/portal/auth-shell";
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata = { title: "Check your email | Training Portal" };
+export const metadata = { title: "Account ready | Training Portal" };
 
 type SignUpSuccessPageProps = {
   searchParams: Promise<{ intent?: string }>;
@@ -12,30 +13,23 @@ export default async function SignUpSuccessPage({
   searchParams,
 }: SignUpSuccessPageProps) {
   const { intent } = await searchParams;
-  const teacherIntent = intent === "teacher";
+
+  // Keep old bookmarked success links useful while signup now redirects
+  // directly to the correct portal.
+  if (intent === "teacher") redirect("/teacher");
+  redirect("/student");
 
   return (
     <AuthShell
-      title="Check your email"
-      description="We have sent you a confirmation link."
+      title="Account ready"
+      description="Your account is ready to use."
     >
-      <div className="space-y-6 text-center">
-        <p className="text-pretty text-muted-foreground">
-          Open the link to activate your account.{" "}
-          {teacherIntent
-            ? "Then sign in to your student dashboard and submit a teacher application. An administrator will review it before teacher access is granted."
-            : "Your class, teacher and venue appear on your dashboard as soon as your email is confirmed."}
-        </p>
-        <Link
-          href="/auth/login"
-          className={buttonVariants({
-            variant: "outline",
-            className: "w-full",
-          })}
-        >
-          Go to sign in
-        </Link>
-      </div>
+      <Link
+        href="/auth/login"
+        className={buttonVariants({ className: "w-full" })}
+      >
+        Go to sign in
+      </Link>
     </AuthShell>
   );
 }

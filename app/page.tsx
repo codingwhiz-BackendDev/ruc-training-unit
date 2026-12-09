@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { DashboardShowcase } from "@/components/portal/landing/dashboard-showcase";
 import { LandingFooter } from "@/components/portal/landing/footer";
@@ -15,8 +16,17 @@ import { PROGRAMME_STORIES } from "@/lib/portal/landing-content";
 import type { Programme } from "@/lib/portal/types";
 import { createClient } from "@/lib/supabase/server";
 
-export default async function HomePage() {
+type HomePageProps = {
+  searchParams: Promise<{ code?: string }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { code } = await searchParams;
   const supabase = await createClient();
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    redirect(error ? "/auth/error" : "/student");
+  }
   const { data } = await supabase
     .from("programmes")
     .select("*")

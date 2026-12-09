@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   ACADEMIC_LEVELS,
@@ -12,6 +11,7 @@ import {
 } from "@/lib/portal/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseServiceRoleKey } from "@/lib/supabase/env";
 
 export type AuthFormState = { error?: string } | undefined;
 
@@ -42,12 +42,6 @@ export async function signInAction(
   });
 
   if (error) {
-    if (error.code === "email_not_confirmed") {
-      return {
-        error:
-          "Confirm your email address first. Open the link we sent you, then sign in.",
-      };
-    }
     if (error.status === 429) return { error: TOO_MANY_ATTEMPTS };
     return { error: "Invalid email or password." };
   }
@@ -136,29 +130,17 @@ export async function signUpAction(
     return { error: "Choose a valid academic level." };
   }
 
-  const requestHeaders = await headers();
-  const forwardedHost =
-    requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const forwardedProto = requestHeaders.get("x-forwarded-proto") ?? "https";
-  const requestOrigin = requestHeaders.get("origin");
-  const derivedOrigin = forwardedHost
-    ? `${forwardedProto}://${forwardedHost}`
-    : requestOrigin;
-  const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(
-    /\/$/,
-    "",
-  );
-  const siteUrl = configuredSiteUrl?.startsWith("http")
-    ? configuredSiteUrl
-    : (derivedOrigin ?? "http://localhost:3000");
-  const supabase = await createClient();
+  if (!supabaseServiceRoleKey) return { error: GENERIC_SIGN_UP_ERROR };
 
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${siteUrl}/auth/callback?next=${encodeURIComponent("/student")}`,
-      data: {
+  // Create confirmed accounts on the server so signup does not depend on
+  // Supabase email-confirmation settings or redirect URLs.
+  const admin = createAdminClient();
+  const { data: created, error: createError } =
+    await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
         full_name: fullName,
         registration_intent: role,
         programme,
@@ -168,24 +150,50 @@ export async function signUpAction(
         faculty,
         academic_level: academicLevel,
       },
-    },
-  });
+    });
 
-  if (error) {
-    if (error.status === 429) return { error: TOO_MANY_ATTEMPTS };
-    if (error.code === "weak_password") return { error: error.message };
+  if (createError || !created.user) {
+    if (createError?.status === 429) return { error: TOO_MANY_ATTEMPTS };
+    if (createError?.code === "weak_password") {
+      return { error: createError.message };
+    }
+    if (
+      createError?.message.toLowerCase().includes("already been registered")
+    ) {
+      return { error: "That email is already registered. Sign in instead." };
+    }
     return { error: GENERIC_SIGN_UP_ERROR };
   }
 
-  redirect(
-    role === "teacher"
-      ? "/auth/sign-up-success?intent=teacher"
-      : "/auth/sign-up-success",
-  );
+  const { error: profileError } = await admin.from("profiles").upsert({
+    id: created.user.id,
+    full_name: fullName,
+    email,
+    matric_no: matricNo || null,
+    gender: gender || null,
+    department: role === "student" ? department || null : null,
+    faculty: role === "student" ? faculty || null : null,
+    academic_level: role === "student" ? academicLevel || null : null,
+    role,
+  });
+
+  if (profileError) {
+    await admin.auth.admin.deleteUser(created.user.id);
+    return { error: GENERIC_SIGN_UP_ERROR };
+  }
+
+  const supabase = await createClient();
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+  if (signInError) return { error: GENERIC_SIGN_UP_ERROR };
+
+  redirect(ROLE_HOME[role]);
 }
 
 const ADMIN_NOT_CONFIGURED_ERROR =
-  "Administrator sign-in is not configured on the Next.js server. Set SUPABASE_SERVICE_ROLE_KEY in the app hosting environment.";
+  "Administrator sign-in is not configured on the Next.js server. Add the Supabase service-role key to the app hosting environment.";
 const ADMIN_SETUP_ERROR =
   "We could not create the administrator account. Try again.";
 const ADMIN_SIGN_IN_FAILED_ERROR =
@@ -200,8 +208,7 @@ export async function adminSignInAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey) return { error: ADMIN_NOT_CONFIGURED_ERROR };
+  if (!supabaseServiceRoleKey) return { error: ADMIN_NOT_CONFIGURED_ERROR };
 
   const username = readText(formData, "username", 40).toLowerCase();
   const password = String(formData.get("password") ?? "");

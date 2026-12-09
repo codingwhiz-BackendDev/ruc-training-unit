@@ -199,8 +199,9 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
 
       {role === "teacher" ? (
         <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
-          Teacher access is reviewed by an administrator. Confirm your email,
-          then submit a teacher application from your student dashboard.
+          Teacher access is reviewed by an administrator. Your account will open
+          in the teacher portal after registration, where you can request a
+          class assignment.
         </p>
       ) : null}
 
