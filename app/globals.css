@@ -2170,7 +2170,7 @@ html {
     stroke-width: 5;
 }
 .attendance-ring circle:last-child {
-    stroke: #2f6c58;
+    stroke: #4f78bd;
     stroke-linecap: round;
     stroke-dasharray: 150.8;
 }
@@ -2827,7 +2827,7 @@ html {
     display: block;
     width: 86%;
     height: 100%;
-    background: #2f6c58;
+    background: #4f78bd;
 }
 .dashboard-schedule {
     grid-column: 1 / -1;
@@ -2921,4 +2921,52 @@ html {
         transform: none;
         transition: none;
     }
+}
+
+/* Unified blue palette: ivory neutrals, deep blue, one gold accent. */
+:root {
+    --foreground: oklch(0.24 0.02 250);
+    --card-foreground: oklch(0.24 0.02 250);
+    --popover-foreground: oklch(0.24 0.02 250);
+    --secondary-foreground: oklch(0.24 0.02 250);
+    --muted-foreground: oklch(0.48 0.02 250);
+    --ring: oklch(0.55 0.08 250);
+    --success: oklch(0.5 0.1 250);
+}
+
+.dark,
+:root:not(.light) {
+    --background: oklch(0.2 0.02 250);
+    --foreground: oklch(0.96 0.01 85);
+    --card: oklch(0.245 0.025 250);
+    --card-foreground: oklch(0.96 0.01 85);
+    --popover: oklch(0.245 0.025 250);
+    --popover-foreground: oklch(0.96 0.01 85);
+    --primary-foreground: oklch(0.2 0.03 250);
+    --secondary: oklch(0.29 0.025 250);
+    --secondary-foreground: oklch(0.96 0.01 85);
+    --muted: oklch(0.29 0.025 250);
+    --muted-foreground: oklch(0.74 0.02 250);
+    --accent-foreground: oklch(0.2 0.03 85);
+    --ring: oklch(0.6 0.08 250);
+    --success: oklch(0.8 0.12 250);
+}
+
+.attendance-ring circle:last-child {
+    stroke: #4f78bd;
+}
+
+.auth-page {
+    --foreground: oklch(0.24 0.02 250);
+    --card-foreground: oklch(0.24 0.02 250);
+    --popover-foreground: oklch(0.24 0.02 250);
+    --secondary-foreground: oklch(0.24 0.02 250);
+    --muted-foreground: oklch(0.48 0.02 250);
+    --ring: oklch(0.55 0.08 250);
+}
+
+.attendance-ring circle:last-child,
+.attendance-bar span {
+    background: #4f78bd;
+    stroke: #4f78bd;
 }
