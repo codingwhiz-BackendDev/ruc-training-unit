@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarDays } from "lucide-react";
+import { AllocationShowcase } from "@/components/portal/landing/allocation-showcase";
 import { DashboardShowcase } from "@/components/portal/landing/dashboard-showcase";
 import { LandingFooter } from "@/components/portal/landing/footer";
 import { Hero } from "@/components/portal/landing/hero";
@@ -40,6 +41,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <Hero programmeNames={programmes.map((programme) => programme.name)} />
         <Welcome />
         <Journey programmes={programmes} stories={PROGRAMME_STORIES} />
+        <AllocationShowcase />
         <StartSteps />
         <DashboardShowcase />
         <Testimonials />
