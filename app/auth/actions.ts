@@ -188,7 +188,7 @@ export async function signUpAction(
 const ADMIN_PASSWORD_ERROR =
   "That administrator access password is not correct.";
 const ADMIN_NOT_CONFIGURED_ERROR =
-  "Administrator sign-in is not configured for this site.";
+  "Administrator sign-in is not configured on the Next.js server. Set ADMIN_ACCESS_PASSWORD and SUPABASE_SERVICE_ROLE_KEY in the app hosting environment.";
 const ADMIN_NOT_SET_UP_ERROR =
   "No administrator account is set up yet. Ask the portal owner to assign one.";
 const ADMIN_SIGN_IN_FAILED_ERROR = "We could not sign you in. Try again.";
@@ -205,7 +205,10 @@ export async function adminSignInAction(
   formData: FormData,
 ): Promise<AuthFormState> {
   const expectedPassword = process.env.ADMIN_ACCESS_PASSWORD;
-  if (!expectedPassword) return { error: ADMIN_NOT_CONFIGURED_ERROR };
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!expectedPassword || !serviceRoleKey) {
+    return { error: ADMIN_NOT_CONFIGURED_ERROR };
+  }
 
   const password = String(formData.get("password") ?? "");
   if (!password) return { error: "Enter the administrator access password." };
