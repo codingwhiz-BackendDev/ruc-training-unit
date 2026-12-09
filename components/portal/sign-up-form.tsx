@@ -194,18 +194,7 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
               </select>
             </div>
           </>
-        ) : (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="department">Department (optional)</Label>
-              <Input id="department" name="department" maxLength={120} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="faculty">Faculty (optional)</Label>
-              <Input id="faculty" name="faculty" maxLength={120} />
-            </div>
-          </>
-        )}
+        ) : null}
       </fieldset>
 
       {role === "teacher" ? (
