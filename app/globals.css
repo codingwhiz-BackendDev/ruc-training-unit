@@ -114,6 +114,14 @@
     }
 }
 
+.auth-aside-scrim {
+    background-image: linear-gradient(
+        180deg,
+        color-mix(in oklch, var(--deep) 12%, transparent) 5%,
+        color-mix(in oklch, var(--deep) 90%, transparent) 100%
+    );
+}
+
 @keyframes rise-in {
     from {
         opacity: 0;
