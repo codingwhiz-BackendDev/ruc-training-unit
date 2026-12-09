@@ -1,6 +1,5 @@
 "use server";
 
-import { createHash, timingSafeEqual } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
@@ -185,68 +184,96 @@ export async function signUpAction(
   );
 }
 
-const ADMIN_PASSWORD_ERROR =
-  "That administrator access password is not correct.";
 const ADMIN_NOT_CONFIGURED_ERROR =
-  "Administrator sign-in is not configured on the Next.js server. Set ADMIN_ACCESS_PASSWORD and SUPABASE_SERVICE_ROLE_KEY in the app hosting environment.";
-const ADMIN_NOT_SET_UP_ERROR =
-  "No administrator account is set up yet. Ask the portal owner to assign one.";
-const ADMIN_SIGN_IN_FAILED_ERROR = "We could not sign you in. Try again.";
-const FAILED_ADMIN_ATTEMPT_DELAY_MS = 1000;
+  "Administrator sign-in is not configured on the Next.js server. Set SUPABASE_SERVICE_ROLE_KEY in the app hosting environment.";
+const ADMIN_SETUP_ERROR =
+  "We could not create the administrator account. Try again.";
+const ADMIN_SIGN_IN_FAILED_ERROR =
+  "Invalid administrator username or password.";
+const ADMIN_USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,39}$/;
 
-function matchesAdminPassword(submitted: string, expected: string) {
-  const submittedDigest = createHash("sha256").update(submitted).digest();
-  const expectedDigest = createHash("sha256").update(expected).digest();
-  return timingSafeEqual(submittedDigest, expectedDigest);
+function adminEmailForUsername(username: string) {
+  return `${username}@ruc-training.internal`;
 }
 
 export async function adminSignInAction(
   _previous: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const expectedPassword = process.env.ADMIN_ACCESS_PASSWORD;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!expectedPassword || !serviceRoleKey) {
-    return { error: ADMIN_NOT_CONFIGURED_ERROR };
-  }
+  if (!serviceRoleKey) return { error: ADMIN_NOT_CONFIGURED_ERROR };
 
+  const username = readText(formData, "username", 40).toLowerCase();
   const password = String(formData.get("password") ?? "");
-  if (!password) return { error: "Enter the administrator access password." };
-
-  if (!matchesAdminPassword(password, expectedPassword)) {
-    await new Promise((resolve) =>
-      setTimeout(resolve, FAILED_ADMIN_ATTEMPT_DELAY_MS),
-    );
-    return { error: ADMIN_PASSWORD_ERROR };
+  if (!ADMIN_USERNAME_PATTERN.test(username)) {
+    return {
+      error:
+        "Use 3–40 characters: letters, numbers, dots, hyphens or underscores.",
+    };
+  }
+  if (password.length < 8 || password.length > 72) {
+    return { error: "Use a password between 8 and 72 characters." };
   }
 
+  const email = adminEmailForUsername(username);
   const admin = createAdminClient();
-  const { data: adminProfile } = await admin
+  const { data: existingProfile, error: profileError } = await admin
     .from("profiles")
-    .select("id")
-    .eq("role", "admin")
-    .limit(1)
+    .select("id, role")
+    .eq("email", email)
     .maybeSingle();
-  if (!adminProfile) return { error: ADMIN_NOT_SET_UP_ERROR };
+  if (profileError) return { error: ADMIN_SETUP_ERROR };
+  if (existingProfile && existingProfile.role !== "admin") {
+    return {
+      error: "That username is already reserved by another portal account.",
+    };
+  }
+  if (!existingProfile) {
+    const { count, error: adminCountError } = await admin
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("role", "admin");
+    if (adminCountError) return { error: ADMIN_SETUP_ERROR };
+    if ((count ?? 0) > 0) return { error: ADMIN_SIGN_IN_FAILED_ERROR };
+  }
 
-  const { data: adminUser, error: userError } =
-    await admin.auth.admin.getUserById(adminProfile.id);
-  const email = adminUser?.user?.email;
-  if (userError || !email) return { error: ADMIN_NOT_CONFIGURED_ERROR };
+  let userId = existingProfile?.id;
+  if (userId) {
+    const { data: authUser, error: authUserError } =
+      await admin.auth.admin.getUserById(userId);
+    if (authUserError || !authUser.user) {
+      await admin.from("profiles").delete().eq("id", userId);
+      userId = undefined;
+    }
+  }
+  if (!userId) {
+    const { data: created, error: createError } =
+      await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { full_name: username, role: "admin" },
+      });
+    if (createError || !created.user) {
+      return { error: ADMIN_SETUP_ERROR };
+    }
+    userId = created.user.id;
 
-  const { data: link, error: linkError } = await admin.auth.admin.generateLink({
-    type: "magiclink",
-    email,
-  });
-  const tokenHash = link?.properties?.hashed_token;
-  if (linkError || !tokenHash) return { error: ADMIN_SIGN_IN_FAILED_ERROR };
+    const { error: insertError } = await admin.from("profiles").upsert({
+      id: userId,
+      email,
+      full_name: username,
+      role: "admin",
+    });
+    if (insertError) return { error: ADMIN_SETUP_ERROR };
+  }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({
-    token_hash: tokenHash,
-    type: "magiclink",
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email,
+    password,
   });
-  if (error) return { error: ADMIN_SIGN_IN_FAILED_ERROR };
+  if (signInError) return { error: ADMIN_SIGN_IN_FAILED_ERROR };
 
   redirect(ROLE_HOME.admin);
 }

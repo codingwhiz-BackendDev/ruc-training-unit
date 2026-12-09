@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { signUpAction, type AuthFormState } from "@/app/auth/actions";
+import { PasswordInput } from "@/components/portal/password-input";
 import { SubmitButton } from "@/components/portal/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -249,10 +250,9 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
         </legend>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="new-password"
             minLength={8}
             maxLength={72}
@@ -265,10 +265,9 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
         </div>
         <div className="space-y-2">
           <Label htmlFor="confirm_password">Confirm password</Label>
-          <Input
+          <PasswordInput
             id="confirm_password"
             name="confirm_password"
-            type="password"
             autoComplete="new-password"
             minLength={8}
             maxLength={72}

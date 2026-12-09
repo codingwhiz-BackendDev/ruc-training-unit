@@ -16,14 +16,12 @@ export default async function AdminSignInPage() {
   return (
     <AuthShell
       title="Administrator sign in"
-      description="Enter the administrator access password to open the admin dashboard."
+      description="Create the first administrator account, or sign in with your administrator username and password."
     >
       <AdminSignInForm />
       <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-        Administrator access is provisioned by the portal owner. If the site
-        says no administrator is set up, an authenticated Supabase user still
-        needs a row in <code className="font-mono">profiles</code> with the
-        <code className="ml-1 font-mono">admin</code> role.
+        On the first login, the username and password create the administrator
+        account. Future logins use the same credentials.
       </p>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Not an administrator?{" "}
