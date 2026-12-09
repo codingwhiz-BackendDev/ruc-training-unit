@@ -29,8 +29,9 @@ export const PROGRAMME_STORIES: Record<ProgrammeId, ProgrammeStory> = {
     nextStart: "[TODO: add next start date]",
   },
   baptismal: {
-    image: "/images/programme-baptismal.png",
-    imageAlt: "Calm water in a white baptismal pool lit from above",
+    image: "/images/bible-study-hero.jpg",
+    imageAlt:
+      "University students writing and learning together during a Bible study",
     audience:
       "For believers preparing for water baptism and a public confession of faith.",
     learns: [
@@ -44,8 +45,9 @@ export const PROGRAMME_STORIES: Record<ProgrammeId, ProgrammeStory> = {
     nextStart: "[TODO: add next start date]",
   },
   workers: {
-    image: "/images/programme-workers.png",
-    imageAlt: "A wooden lectern with Bibles and notebooks in a bright room",
+    image: "/images/nigerian-classroom.jpg",
+    imageAlt:
+      "Nigerian university students learning together in a lively classroom",
     audience:
       "For members called to serve in the church and to grow in ministry.",
     learns: [

@@ -2007,11 +2007,12 @@ html {
 }
 .journey-image img {
     object-fit: cover;
+    filter: saturate(1.12) contrast(1.02);
     transition: transform 0.7s
         var(--ease-premium, cubic-bezier(0.22, 1, 0.36, 1));
 }
 .journey-station:hover .journey-image img {
-    transform: scale(1.035);
+    transform: scale(1.055) rotate(0.35deg);
 }
 .journey-content {
     max-width: 29rem;
@@ -3219,7 +3220,7 @@ html {
     pointer-events: none;
 }
 .hero-image-motion .hero-image {
-    filter: saturate(0.78) contrast(1.06);
+    filter: saturate(1.08) contrast(1.03);
 }
 .hero-content,
 .hero-photo-caption {
@@ -3288,6 +3289,8 @@ html {
 }
 .journey-image {
     border: 1px solid color-mix(in oklch, var(--primary), transparent 85%);
+    border-radius: 1.15rem;
+    box-shadow: 0 1.5rem 3rem oklch(0.16 0.04 263 / 14%);
 }
 .journey-content .button {
     position: relative;
