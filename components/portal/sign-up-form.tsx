@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
   BookOpen,
@@ -104,8 +105,15 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
             <span className="font-semibold text-foreground">
               Need an admin account?
             </span>{" "}
-            Admin access is created by an existing administrator to keep the
-            portal secure. Please contact your church or portal administrator.
+            Administrators do not register here. They sign in with the access
+            password on the{" "}
+            <Link
+              href="/auth/admin"
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              administrator sign-in page
+            </Link>
+            .
           </p>
         </div>
       </fieldset>

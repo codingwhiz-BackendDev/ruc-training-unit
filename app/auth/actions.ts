@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash, timingSafeEqual } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
@@ -10,6 +11,7 @@ import {
   isOneOf,
   type Role,
 } from "@/lib/portal/constants";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthFormState = { error?: string } | undefined;
@@ -153,6 +155,66 @@ export async function signUpAction(
       ? "/auth/sign-up-success?intent=teacher"
       : "/auth/sign-up-success",
   );
+}
+
+const ADMIN_PASSWORD_ERROR = "That administrator access password is not correct.";
+const ADMIN_NOT_CONFIGURED_ERROR =
+  "Administrator sign-in is not configured for this site.";
+const ADMIN_NOT_SET_UP_ERROR =
+  "No administrator account is set up yet. Ask the portal owner to assign one.";
+const ADMIN_SIGN_IN_FAILED_ERROR = "We could not sign you in. Try again.";
+const FAILED_ADMIN_ATTEMPT_DELAY_MS = 1000;
+
+function matchesAdminPassword(submitted: string, expected: string) {
+  const submittedDigest = createHash("sha256").update(submitted).digest();
+  const expectedDigest = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(submittedDigest, expectedDigest);
+}
+
+export async function adminSignInAction(
+  _previous: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const expectedPassword = process.env.ADMIN_ACCESS_PASSWORD;
+  if (!expectedPassword) return { error: ADMIN_NOT_CONFIGURED_ERROR };
+
+  const password = String(formData.get("password") ?? "");
+  if (!password) return { error: "Enter the administrator access password." };
+
+  if (!matchesAdminPassword(password, expectedPassword)) {
+    await new Promise((resolve) =>
+      setTimeout(resolve, FAILED_ADMIN_ATTEMPT_DELAY_MS),
+    );
+    return { error: ADMIN_PASSWORD_ERROR };
+  }
+
+  const admin = createAdminClient();
+  const { data: adminProfile } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("role", "admin")
+    .limit(1)
+    .maybeSingle();
+  if (!adminProfile) return { error: ADMIN_NOT_SET_UP_ERROR };
+
+  const { data: adminUser, error: userError } =
+    await admin.auth.admin.getUserById(adminProfile.id);
+  const email = adminUser?.user?.email;
+  if (userError || !email) return { error: ADMIN_NOT_CONFIGURED_ERROR };
+
+  const { data: link, error: linkError } =
+    await admin.auth.admin.generateLink({ type: "magiclink", email });
+  const tokenHash = link?.properties?.hashed_token;
+  if (linkError || !tokenHash) return { error: ADMIN_SIGN_IN_FAILED_ERROR };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({
+    token_hash: tokenHash,
+    type: "magiclink",
+  });
+  if (error) return { error: ADMIN_SIGN_IN_FAILED_ERROR };
+
+  redirect(ROLE_HOME.admin);
 }
 
 export async function signOutAction() {

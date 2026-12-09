@@ -14,16 +14,14 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
       <SiteHeader />
       <main className="auth-main flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-12">
         <div className="auth-card grid w-full max-w-6xl overflow-hidden rounded-3xl border border-border bg-card shadow-xl lg:grid-cols-[0.9fr_1.1fr]">
-          <aside className="auth-aside relative flex min-h-64 flex-col justify-end overflow-hidden p-7 text-white sm:min-h-80 lg:min-h-[min(820px,calc(100dvh-8rem))] lg:p-10">
+          <aside className="auth-aside relative flex min-h-64 flex-col justify-end overflow-hidden p-7 text-deep-foreground sm:min-h-80 lg:min-h-[min(820px,calc(100dvh-8rem))] lg:p-10">
             <div
               role="img"
               aria-label="A teacher leading a learning session in a Nigerian classroom"
               className="absolute inset-0 bg-cover bg-center"
-              style={{
-                backgroundImage:
-                  'linear-gradient(180deg, rgb(13 22 58 / 12%) 5%, rgb(13 22 58 / 90%) 100%), url("/images/group-bible-study.jpg")',
-              }}
+              style={{ backgroundImage: 'url("/images/group-bible-study.jpg")' }}
             />
+            <div aria-hidden="true" className="auth-aside-scrim absolute inset-0" />
             <div className="auth-aside-copy relative z-10 max-w-sm space-y-4">
               <span className="auth-crest">
                 <Image
@@ -34,10 +32,10 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
                   priority
                 />
               </span>
-              <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
+              <p className="text-xs font-semibold tracking-[0.2em] text-deep-foreground/80 uppercase">
                 Redeemer’s University
               </p>
-              <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">
+              <p className="text-xs font-semibold tracking-[0.2em] text-deep-foreground/80 uppercase">
                 Chapel of Power · Training Department
               </p>
               <p className="font-serif text-3xl leading-tight sm:text-4xl">
