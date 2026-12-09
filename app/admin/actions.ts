@@ -11,6 +11,7 @@ import {
 } from "@/lib/portal/constants";
 import { pathWithMessage } from "@/lib/portal/redirects";
 import { requireRole } from "@/lib/portal/session";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const ADMIN_PATH = "/admin";
@@ -212,20 +213,87 @@ export async function rebalanceProgrammeAction(formData: FormData) {
     fail("Choose a valid programme to rebalance.");
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("rebalance_programme", {
-    p_programme: programmeId,
-  });
-  if (error) fail(error.message);
+  const adminClient = createAdminClient();
+  const [
+    { data: classes, error: classesError },
+    { data: enrollments, error: enrollmentsError },
+  ] = await Promise.all([
+    adminClient
+      .from("classes")
+      .select("id, capacity, head_teacher_id, assistant_teacher_id")
+      .eq("programme_id", programmeId)
+      .eq("is_active", true),
+    adminClient
+      .from("enrollments")
+      .select("id, created_at")
+      .eq("programme_id", programmeId),
+  ]);
 
-  const studentsMoved = Number(data ?? 0);
+  if (classesError) fail(classesError.message);
+  if (enrollmentsError) fail(enrollmentsError.message);
+
+  // A class is eligible only when it is active and has at least one approved
+  // teacher occupying either teaching slot.
+  const eligibleClasses = (classes ?? []).filter(
+    (classRow) => classRow.head_teacher_id || classRow.assistant_teacher_id,
+  );
+  const students = [...(enrollments ?? [])];
+
+  for (let index = students.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [students[index], students[randomIndex]] = [
+      students[randomIndex],
+      students[index],
+    ];
+  }
+  for (let index = eligibleClasses.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [eligibleClasses[index], eligibleClasses[randomIndex]] = [
+      eligibleClasses[randomIndex],
+      eligibleClasses[index],
+    ];
+  }
+
+  const assignments = new Map<string, string>();
+  let studentIndex = 0;
+  for (const classRow of eligibleClasses) {
+    const capacity = Math.max(0, Number(classRow.capacity) || 0);
+    for (
+      let slot = 0;
+      slot < capacity && studentIndex < students.length;
+      slot += 1
+    ) {
+      assignments.set(students[studentIndex].id, classRow.id);
+      studentIndex += 1;
+    }
+  }
+
+  const allocationTime = new Date().toISOString();
+  for (const student of students) {
+    const classId = assignments.get(student.id) ?? null;
+    const { error } = await adminClient
+      .from("enrollments")
+      .update({
+        class_id: classId,
+        status: classId ? "allocated" : "waitlisted",
+        allocated_at: classId ? allocationTime : null,
+      })
+      .eq("id", student.id);
+    if (error) fail(error.message);
+  }
+
   await recordAuditLog(supabase, admin.id, {
     action: "programme.rebalanced",
     entity: "programme",
     entityId: programmeId,
-    details: { students_moved: studentsMoved },
+    details: {
+      students_moved: students.length,
+      eligible_classes: eligibleClasses.length,
+      students_waitlisted: students.length - assignments.size,
+    },
   });
   succeed(
-    `Rebalanced. ${studentsMoved} student${studentsMoved === 1 ? "" : "s"} changed class or waiting-list position.`,
+    `Rebalanced. ${assignments.size} student${assignments.size === 1 ? "" : "s"} allocated among ${eligibleClasses.length} teacher-led class${eligibleClasses.length === 1 ? "" : "es"}.`,
   );
 }
 

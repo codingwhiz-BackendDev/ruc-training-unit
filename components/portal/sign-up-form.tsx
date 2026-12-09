@@ -133,7 +133,7 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
             maxLength={120}
           />
         </div>
-        <div className="space-y-2 sm:col-span-2">
+        <div className="space-y-2">
           <Label htmlFor="email">Email address</Label>
           <Input
             id="email"
@@ -143,6 +143,20 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
             required
           />
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm_email">Confirm email address</Label>
+          <Input
+            id="confirm_email"
+            name="confirm_email"
+            type="email"
+            autoComplete="email"
+            required
+          />
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
+          Check carefully that both email addresses are correct. Your account
+          details and sign-in access are tied to this address.
+        </p>
 
         {role === "student" ? (
           <>

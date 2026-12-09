@@ -81,6 +81,7 @@ export async function signUpAction(
 ): Promise<AuthFormState> {
   const fullName = readText(formData, "full_name", 120);
   const email = readText(formData, "email", 254).toLowerCase();
+  const confirmEmail = readText(formData, "confirm_email", 254).toLowerCase();
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirm_password") ?? "");
   const role = String(formData.get("role") ?? "");
@@ -94,6 +95,8 @@ export async function signUpAction(
   if (fullName.length < 3) return { error: "Enter your full name." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { error: "Enter a valid email address." };
+  if (email !== confirmEmail)
+    return { error: "The email addresses do not match. Check them carefully." };
   if (password.length < 8 || password.length > 72) {
     return { error: "Use a password between 8 and 72 characters." };
   }
