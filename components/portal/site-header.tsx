@@ -1,42 +1,119 @@
-import Link from 'next/link'
-import { signOutAction } from '@/app/auth/actions'
-import { Button, buttonVariants } from '@/components/ui/button'
-import { ROLE_HOME } from '@/lib/portal/constants'
-import { getCurrentProfile } from '@/lib/portal/session'
+import Link from "next/link";
+import { signOutAction } from "@/app/auth/actions";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { ROLE_HOME } from "@/lib/portal/constants";
+import { getCurrentProfile } from "@/lib/portal/session";
+
+const navigation = [
+  { href: "#department-heading", label: "Our purpose" },
+  { href: "#programmes", label: "Programmes" },
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#teachers", label: "Teach with us" },
+];
 
 export async function SiteHeader() {
-  const profile = await getCurrentProfile()
+  const profile = await getCurrentProfile();
+  const primaryHref = profile ? ROLE_HOME[profile.role] : "/auth/sign-up";
+  const primaryLabel = profile ? "Dashboard" : "Get Started";
 
   return (
-    <header className="border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4">
-        <Link href="/" className="font-serif text-lg font-semibold tracking-tight">
-          Training Portal
+    <header className="site-header">
+      <div className="site-header-inner">
+        <Link
+          href="/"
+          className="header-brand"
+          aria-label="RUC Training Portal home"
+        >
+          <span className="brand-monogram">R</span>
+          <span className="brand-wordmark">
+            <strong>RUC</strong>
+            <small>Training Portal</small>
+          </span>
         </Link>
-        <nav aria-label="Account" className="flex items-center gap-2">
+
+        <nav aria-label="Main navigation" className="desktop-navigation">
+          {navigation.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="header-actions">
           {profile ? (
             <>
-              <Link href={ROLE_HOME[profile.role]} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+              <Link
+                href={primaryHref}
+                className={buttonVariants({ size: "sm" })}
+              >
                 Dashboard
               </Link>
               <form action={signOutAction}>
-                <Button type="submit" variant="outline" size="sm">
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="sm"
+                  className="header-signout"
+                >
                   Sign out
                 </Button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/auth/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+              <Link href="/auth/login" className="header-signin">
                 Sign in
               </Link>
-              <Link href="/auth/sign-up" className={buttonVariants({ size: 'sm' })}>
-                Register
+              <Link
+                href={primaryHref}
+                className={buttonVariants({ size: "sm" })}
+              >
+                {primaryLabel}
+                <span aria-hidden="true">↗</span>
               </Link>
             </>
           )}
-        </nav>
+        </div>
+
+        <details className="mobile-navigation">
+          <summary aria-label="Toggle navigation menu">
+            <span />
+            <span />
+          </summary>
+          <nav
+            aria-label="Mobile navigation"
+            className="mobile-navigation-panel"
+          >
+            {navigation.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+            <div className="mobile-navigation-account">
+              {profile ? (
+                <>
+                  <Link href={primaryHref}>Dashboard</Link>
+                  <form action={signOutAction}>
+                    <Button type="submit" variant="outline" size="sm">
+                      Sign out
+                    </Button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <Link href="/auth/login">Sign in</Link>
+                  <Link
+                    href="/auth/sign-up"
+                    className={buttonVariants({ size: "sm" })}
+                  >
+                    Get Started
+                  </Link>
+                </>
+              )}
+            </div>
+          </nav>
+        </details>
       </div>
     </header>
-  )
+  );
 }

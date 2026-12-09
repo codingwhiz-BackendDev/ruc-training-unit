@@ -1,55 +1,65 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { buttonVariants } from '@/components/ui/button'
-import type { ProgrammeStory } from '@/lib/portal/landing-content'
-import type { Programme } from '@/lib/portal/types'
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import type { ProgrammeStory } from "@/lib/portal/landing-content";
+import type { Programme } from "@/lib/portal/types";
 
 type ProgrammeCardProps = {
-  programme: Programme
-  story: ProgrammeStory
-  reverse?: boolean
-}
+  programme: Programme;
+  story: ProgrammeStory;
+  reverse?: boolean;
+};
 
-export function ProgrammeCard({ programme, story, reverse = false }: ProgrammeCardProps) {
+export function ProgrammeCard({
+  programme,
+  story,
+  reverse = false,
+}: ProgrammeCardProps) {
   return (
     <article
-      className={`scroll-rise flex flex-col gap-8 py-16 md:items-center md:gap-16 ${reverse ? 'md:flex-row-reverse' : 'md:flex-row'}`}
+      className={`programme-row reveal-copy ${reverse ? "programme-row-reverse" : ""}`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-muted md:w-1/2">
+      <div className="programme-image-wrap">
         <Image
           src={story.image}
           alt={story.imageAlt}
           fill
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="object-cover transition-transform duration-700 motion-safe:hover:scale-105"
+          sizes="(min-width: 1024px) 48vw, 100vw"
+          className="programme-image"
         />
+        <div className="programme-image-overlay" />
+        <span className="programme-image-tag">A learning pathway</span>
       </div>
 
-      <div className="flex w-full flex-col gap-6 md:w-1/2">
-        <h3 className="text-4xl font-semibold md:text-5xl">{programme.name}</h3>
-        <p className="text-lg text-pretty">{programme.description}</p>
-        <p className="text-pretty text-muted-foreground">{story.audience}</p>
+      <div className="programme-copy">
+        <p className="programme-audience">{story.audience}</p>
+        <h3 className="programme-title">{programme.name}</h3>
+        <p className="programme-description">{programme.description}</p>
 
-        <div>
-          <h4 className="text-sm font-medium tracking-[0.16em] text-primary uppercase">What you will cover</h4>
-          <ul className="mt-3 divide-y divide-border border-y border-border">
+        <div className="programme-learning">
+          <h4>What you’ll explore</h4>
+          <ul>
             {story.learns.map((item) => (
-              <li key={item} className="flex gap-4 py-4">
-                <span aria-hidden="true" className="mt-3 h-px w-4 shrink-0 bg-primary" />
-                <span className="text-pretty">{item}</span>
+              <li key={item}>
+                <span aria-hidden="true" />
+                {item}
               </li>
             ))}
           </ul>
         </div>
 
-        <p className="text-sm text-muted-foreground">{story.rhythm}</p>
-
-        <div>
-          <Link href={`/auth/sign-up?programme=${programme.id}`} className={buttonVariants({ size: 'lg' })}>
-            Register for {programme.name}
+        <div className="programme-footer">
+          <p>{story.rhythm}</p>
+          <Link
+            href={`/auth/sign-up?programme=${programme.id}`}
+            className={buttonVariants({ size: "lg" })}
+          >
+            Join this class{" "}
+            <ArrowUpRight aria-hidden="true" className="size-4" />
           </Link>
         </div>
       </div>
     </article>
-  )
+  );
 }
