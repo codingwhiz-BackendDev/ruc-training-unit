@@ -1,89 +1,229 @@
-'use client'
+"use client";
 
-import { useActionState } from 'react'
-import { signUpAction, type AuthFormState } from '@/app/auth/actions'
-import { SubmitButton } from '@/components/portal/submit-button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useActionState, useState } from "react";
+import {
+  BookOpen,
+  GraduationCap,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react";
+import { signUpAction, type AuthFormState } from "@/app/auth/actions";
+import { SubmitButton } from "@/components/portal/submit-button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   ACADEMIC_LEVELS,
   GENDERS,
   PROGRAMME_IDS,
   PROGRAMME_LABELS,
   isOneOf,
-} from '@/lib/portal/constants'
-import { selectClassName } from '@/lib/portal/ui'
+} from "@/lib/portal/constants";
+import { selectClassName } from "@/lib/portal/ui";
 
 type SignUpFormProps = {
-  defaultProgramme?: string
-}
+  defaultProgramme?: string;
+};
+
+type SignUpRole = "student" | "teacher";
+
+const ROLE_OPTIONS: {
+  value: SignUpRole;
+  label: string;
+  description: string;
+  Icon: LucideIcon;
+}[] = [
+  {
+    value: "student",
+    label: "Student",
+    description: "Join a training programme and be placed in a class.",
+    Icon: GraduationCap,
+  },
+  {
+    value: "teacher",
+    label: "Teacher",
+    description: "Request teaching access, subject to administrator review.",
+    Icon: BookOpen,
+  },
+];
 
 export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
-  const [state, formAction] = useActionState<AuthFormState, FormData>(signUpAction, undefined)
-  const initialProgramme = isOneOf(PROGRAMME_IDS, defaultProgramme ?? '') ? defaultProgramme : ''
+  const [state, formAction] = useActionState<AuthFormState, FormData>(
+    signUpAction,
+    undefined,
+  );
+  const [role, setRole] = useState<SignUpRole>("student");
+  const initialProgramme = isOneOf(PROGRAMME_IDS, defaultProgramme ?? "")
+    ? defaultProgramme
+    : "";
 
   return (
-    <form action={formAction} className="space-y-6">
-      <fieldset className="grid gap-4 md:grid-cols-2">
-        <legend className="mb-3 text-sm font-semibold md:col-span-2">Your details</legend>
-        <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="full_name">Full name</Label>
-          <Input id="full_name" name="full_name" autoComplete="name" required maxLength={120} />
+    <form action={formAction} className="space-y-7">
+      <fieldset className="space-y-3">
+        <legend className="mb-3 text-sm font-semibold">
+          I am registering as a...
+        </legend>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {ROLE_OPTIONS.map(({ value, label, description, Icon }) => (
+            <label
+              key={value}
+              htmlFor={`role-${value}`}
+              className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${
+                role === value
+                  ? "border-primary bg-primary/5 ring-1 ring-primary"
+                  : "border-border bg-background hover:border-primary/50"
+              } focus-within:ring-2 focus-within:ring-ring`}
+            >
+              <input
+                id={`role-${value}`}
+                type="radio"
+                name="role"
+                value={value}
+                checked={role === value}
+                onChange={() => setRole(value)}
+                className="sr-only"
+              />
+              <Icon
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0 text-primary"
+              />
+              <span className="space-y-1">
+                <span className="block text-sm font-semibold">{label}</span>
+                <span className="block text-xs leading-relaxed text-muted-foreground">
+                  {description}
+                </span>
+              </span>
+            </label>
+          ))}
         </div>
-        <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="email">Email address</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" required />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="matric_no">Matric number (optional)</Label>
-          <Input id="matric_no" name="matric_no" maxLength={30} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="gender">Gender (optional)</Label>
-          <select id="gender" name="gender" defaultValue="" className={selectClassName}>
-            <option value="">Prefer not to say</option>
-            {GENDERS.map((gender) => (
-              <option key={gender} value={gender}>
-                {gender[0].toUpperCase() + gender.slice(1)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="department">Department (optional)</Label>
-          <Input id="department" name="department" maxLength={120} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="faculty">Faculty (optional)</Label>
-          <Input id="faculty" name="faculty" maxLength={120} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="academic_level">Academic level</Label>
-          <select id="academic_level" name="academic_level" required defaultValue="" className={selectClassName}>
-            <option value="" disabled>
-              Select a level
-            </option>
-            {ACADEMIC_LEVELS.map((level) => (
-              <option key={level} value={level}>
-                {level === 'Postgraduate' ? level : `${level} Level`}
-              </option>
-            ))}
-          </select>
+        <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-4">
+          <ShieldCheck
+            aria-hidden="true"
+            className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+          />
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            <span className="font-semibold text-foreground">
+              Need an admin account?
+            </span>{" "}
+            Admin access is created by an existing administrator to keep the
+            portal secure. Please contact your church or portal administrator.
+          </p>
         </div>
       </fieldset>
 
-      <fieldset className="grid gap-4">
-        <legend className="mb-3 text-sm font-semibold">Programme</legend>
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-1 text-sm font-semibold sm:col-span-2">
+          Your details
+        </legend>
+        <div className="space-y-2 sm:col-span-2">
+          <Label htmlFor="full_name">Full name</Label>
+          <Input
+            id="full_name"
+            name="full_name"
+            autoComplete="name"
+            required
+            maxLength={120}
+          />
+        </div>
+        <div className="space-y-2 sm:col-span-2">
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+          />
+        </div>
+
+        {role === "student" ? (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor="matric_no">Matric number (optional)</Label>
+              <Input id="matric_no" name="matric_no" maxLength={30} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="gender">Gender (optional)</Label>
+              <select
+                id="gender"
+                name="gender"
+                defaultValue=""
+                className={selectClassName}
+              >
+                <option value="">Prefer not to say</option>
+                {GENDERS.map((gender) => (
+                  <option key={gender} value={gender}>
+                    {gender[0].toUpperCase() + gender.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="department">Department (optional)</Label>
+              <Input id="department" name="department" maxLength={120} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="faculty">Faculty (optional)</Label>
+              <Input id="faculty" name="faculty" maxLength={120} />
+            </div>
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="academic_level">Academic level</Label>
+              <select
+                id="academic_level"
+                name="academic_level"
+                required
+                defaultValue=""
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  Select your level
+                </option>
+                {ACADEMIC_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    {level === "Postgraduate" ? level : `${level} Level`}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor="department">Department (optional)</Label>
+              <Input id="department" name="department" maxLength={120} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="faculty">Faculty (optional)</Label>
+              <Input id="faculty" name="faculty" maxLength={120} />
+            </div>
+          </>
+        )}
+      </fieldset>
+
+      {role === "teacher" ? (
+        <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+          Teacher access is reviewed by an administrator. Confirm your email,
+          then submit a teacher application from your student dashboard.
+        </p>
+      ) : null}
+
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-semibold">
+          {role === "student"
+            ? "Choose your training programme"
+            : "Programme you will support (optional)"}
+        </legend>
         <div className="space-y-2">
-          <Label htmlFor="programme">Programme you are registering for</Label>
+          <Label htmlFor="programme">
+            {role === "student" ? "Training programme" : "Programme"}
+          </Label>
           <select
             id="programme"
             name="programme"
-            required
+            required={role === "student"}
             defaultValue={initialProgramme}
             className={selectClassName}
           >
-            <option value="" disabled>
+            <option value="" disabled={role === "student"}>
               Select a programme
             </option>
             {PROGRAMME_IDS.map((id) => (
@@ -95,8 +235,10 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
         </div>
       </fieldset>
 
-      <fieldset className="grid gap-4 md:grid-cols-2">
-        <legend className="mb-3 text-sm font-semibold md:col-span-2">Account security</legend>
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-1 text-sm font-semibold sm:col-span-2">
+          Create a secure password
+        </legend>
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <Input
@@ -134,8 +276,10 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
       ) : null}
 
       <SubmitButton className="w-full" pendingLabel="Creating your account...">
-        Create account
+        {role === "student"
+          ? "Create student account"
+          : "Create account to apply as a teacher"}
       </SubmitButton>
     </form>
-  )
+  );
 }
