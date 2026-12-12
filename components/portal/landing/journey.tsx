@@ -13,6 +13,7 @@ import {
 import { ArrowUpRight, Check } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { EASE } from "@/lib/motion";
+import { SplitText } from "@/components/portal/landing/split-text";
 import type { Programme } from "@/lib/portal/types";
 import type { ProgrammeStory } from "@/lib/portal/landing-content";
 
@@ -122,7 +123,7 @@ export function Journey({ programmes, stories }: JourneyProps) {
             The journey
           </p>
           <h2 id="journey-heading" className="section-heading">
-            Three steps. One steady walk.
+            <SplitText text="Three steps. One steady walk." animateOnView />
           </h2>
           <p className="section-lede">
             Choose the place that fits your season. Each programme gives you a
