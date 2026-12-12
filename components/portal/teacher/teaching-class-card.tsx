@@ -16,7 +16,7 @@ export function TeachingClassCard({ classRow, role, studentCount }: TeachingClas
   return (
     <Card className="flex h-full flex-col">
       <CardHeader>
-        <CardTitle className="font-serif text-2xl">{classRow.name}</CardTitle>
+        <CardTitle className="font-display text-2xl">{classRow.name}</CardTitle>
         <CardDescription>{PROGRAMME_LABELS[classRow.programme_id]}</CardDescription>
       </CardHeader>
       <CardContent className="flex-1">

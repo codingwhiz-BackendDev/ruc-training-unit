@@ -41,7 +41,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
               <p className="text-xs font-semibold tracking-[0.2em] text-deep-foreground/80 uppercase">
                 Chapel of Power · Training Department
               </p>
-              <p className="font-serif text-3xl leading-tight sm:text-4xl">
+              <p className="font-display text-3xl leading-tight sm:text-4xl">
                 Rooted in the Word. Ready to serve.
               </p>
             </div>
