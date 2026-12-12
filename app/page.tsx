@@ -2,12 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarDays } from "lucide-react";
+import "./landing-motion.css";
 import { AllocationShowcase } from "@/components/portal/landing/allocation-showcase";
 import { DashboardShowcase } from "@/components/portal/landing/dashboard-showcase";
 import { LandingFooter } from "@/components/portal/landing/footer";
 import { Hero } from "@/components/portal/landing/hero";
 import { Journey } from "@/components/portal/landing/journey";
+import { Marquee } from "@/components/portal/landing/marquee";
 import { Questions } from "@/components/portal/landing/questions";
+import { ScrollProgress } from "@/components/portal/landing/scroll-progress";
+import { SplitText } from "@/components/portal/landing/split-text";
 import { StartSteps } from "@/components/portal/landing/start-steps";
 import { Testimonials } from "@/components/portal/landing/testimonials";
 import { Welcome } from "@/components/portal/landing/welcome";
@@ -33,12 +37,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     .select("*")
     .order("sort_order");
   const programmes = (data ?? []) as Programme[];
+  const programmeNames = programmes.map((programme) => programme.name);
 
   return (
     <div className="landing-page flex min-h-dvh flex-col overflow-clip">
+      <ScrollProgress />
       <SiteHeader />
       <main className="flex-1">
-        <Hero programmeNames={programmes.map((programme) => programme.name)} />
+        <Hero programmeNames={programmeNames} />
+        <Marquee items={programmeNames} />
         <Welcome />
         <Journey programmes={programmes} stories={PROGRAMME_STORIES} />
         <AllocationShowcase />
@@ -71,7 +78,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               For those called to serve
             </p>
             <h2 id="teacher-heading" className="section-heading">
-              Help someone else find their footing.
+              <SplitText
+                text="Help someone else find their footing."
+                animateOnView
+              />
             </h2>
             <p className="teacher-lede">
               Patient teachers make a lasting difference. Share what you’ve
@@ -124,7 +134,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
                 Your next chapter starts here
               </p>
               <h2 id="cta-heading" className="section-heading">
-                Take the next step in your faith.
+                <SplitText
+                  text="Take the next step in your faith."
+                  animateOnView
+                />
               </h2>
               <p className="section-lede">
                 Choose your programme, create your account and we’ll help you

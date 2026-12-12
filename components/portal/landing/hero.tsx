@@ -2,8 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "motion/react";
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { Magnetic } from "@/components/portal/landing/magnetic";
+import { SplitText } from "@/components/portal/landing/split-text";
 import { PwaInstallButton } from "@/components/portal/pwa-install-button";
 import { buttonVariants } from "@/components/ui/button";
 import { EASE } from "@/lib/motion";
@@ -12,15 +20,28 @@ type HeroProps = { programmeNames: string[] };
 
 export function Hero({ programmeNames }: HeroProps) {
   const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "28%"]);
+  const copyY = useTransform(scrollYProgress, [0, 1], ["0%", "-18%"]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
   const entrance = reduceMotion ? undefined : { duration: 0.8, ease: EASE };
 
   return (
-    <section aria-labelledby="hero-heading" className="hero-section">
+    <section
+      ref={sectionRef}
+      aria-labelledby="hero-heading"
+      className="hero-section"
+    >
       <motion.div
         className="hero-image-motion"
-        initial={reduceMotion ? false : { scale: 1.08 }}
+        style={reduceMotion ? undefined : { y: photoY }}
+        initial={reduceMotion ? false : { scale: 1.12 }}
         animate={{ scale: 1 }}
-        transition={reduceMotion ? undefined : { duration: 1.4, ease: EASE }}
+        transition={reduceMotion ? undefined : { duration: 1.8, ease: EASE }}
       >
         <Image
           src="/images/group-bible-study.jpg"
@@ -36,6 +57,7 @@ export function Hero({ programmeNames }: HeroProps) {
       <div className="hero-content">
         <motion.div
           className="hero-copy"
+          style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
           initial={reduceMotion ? false : "hidden"}
           animate="visible"
           variants={{
@@ -55,22 +77,12 @@ export function Hero({ programmeNames }: HeroProps) {
             of Power · Training Department
           </motion.p>
           <h1 id="hero-heading" className="hero-title hero-title-mask">
-            <motion.span
-              className="hero-title-line"
-              initial={reduceMotion ? false : { y: "100%" }}
-              animate={{ y: 0 }}
-              transition={{ ...entrance, delay: 0.08 }}
-            >
-              Rooted in the Word.
-            </motion.span>
-            <motion.span
-              className="hero-title-line hero-title-accent"
-              initial={reduceMotion ? false : { y: "100%" }}
-              animate={{ y: 0 }}
-              transition={{ ...entrance, delay: 0.16 }}
-            >
-              Ready to serve.
-            </motion.span>
+            <span className="hero-title-line">
+              <SplitText text="Rooted in the Word." delay={0.1} />
+            </span>
+            <span className="hero-title-line hero-title-accent">
+              <SplitText text="Ready to serve." delay={0.3} />
+            </span>
           </h1>
           <motion.p
             className="hero-description"
@@ -85,12 +97,14 @@ export function Hero({ programmeNames }: HeroProps) {
             variants={{ hidden: { opacity: 0 }, visible: { opacity: 1 } }}
             transition={{ ...entrance, delay: 0.3 }}
           >
-            <Link
-              href="/auth/sign-up"
-              className={buttonVariants({ variant: "secondary", size: "lg" })}
-            >
-              Get Started <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
+            <Magnetic>
+              <Link
+                href="/auth/sign-up"
+                className={buttonVariants({ variant: "secondary", size: "lg" })}
+              >
+                Get Started <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </Magnetic>
             <Link href="#programmes" className="hero-outline-link">
               Explore Classes
             </Link>

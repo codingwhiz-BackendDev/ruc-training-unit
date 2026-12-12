@@ -4,6 +4,7 @@ import { motion, useInView, useReducedMotion } from "motion/react";
 import { useRef } from "react";
 import { START_STEPS } from "@/lib/portal/landing-content";
 import { EASE } from "@/lib/motion";
+import { SplitText } from "@/components/portal/landing/split-text";
 
 function Step({
   step,
@@ -50,7 +51,7 @@ export function StartSteps() {
             How it works
           </p>
           <h2 id="start-heading" className="section-heading">
-            From sign-up to your first Sunday.
+            <SplitText text="From sign-up to your first Sunday." animateOnView />
           </h2>
           <p className="section-lede">
             A clear path, with the important details kept in one place.

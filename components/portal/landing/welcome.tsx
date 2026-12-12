@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
+import { SplitText } from "@/components/portal/landing/split-text"
 
 export function Welcome() {
   return (
@@ -12,7 +13,7 @@ export function Welcome() {
         </figure>
         <div className="welcome-copy">
           <p className="eyebrow"><span className="eyebrow-mark" />A word from the department</p>
-          <h2 id="welcome-heading" className="section-heading">A place to learn, belong and grow.</h2>
+          <h2 id="welcome-heading" className="section-heading"><SplitText text="A place to learn, belong and grow." animateOnView /></h2>
           <p className="welcome-lede">The Training Department creates a clear, welcoming path for students to explore Scripture, understand the life of the church and prepare to serve with purpose.</p>
           <p className="welcome-body">We invite you to take the next step at your own pace, with patient teachers and a community ready to learn alongside you.</p>
           <div className="welcome-signature">
