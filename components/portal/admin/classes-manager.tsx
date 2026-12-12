@@ -50,7 +50,7 @@ export function ClassesManager({
         return (
           <div key={programmeId} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-serif text-xl font-semibold">
+              <h3 className="font-display text-xl font-semibold">
                 {PROGRAMME_LABELS[programmeId]}
               </h3>
               <form action={rebalanceProgrammeAction}>

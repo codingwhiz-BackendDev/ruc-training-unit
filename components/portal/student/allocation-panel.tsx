@@ -42,7 +42,7 @@ export function AllocationPanel({
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <CardTitle className="font-serif text-2xl">
+            <CardTitle className="font-display text-2xl">
               {programmeLabel}
             </CardTitle>
             <StatusBadge label="Waiting list" tone="pending" />
@@ -77,7 +77,7 @@ export function AllocationPanel({
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <CardTitle className="font-serif text-2xl">{classRow.name}</CardTitle>
+          <CardTitle className="font-display text-2xl">{classRow.name}</CardTitle>
           <StatusBadge label="Allocated" tone="success" />
         </div>
         <CardDescription>
