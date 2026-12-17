@@ -11,6 +11,7 @@ import {
   AuditFeed,
   type AuditEntry,
 } from "@/components/portal/admin/audit-feed";
+import { AdminWorkspace } from "@/components/portal/admin/admin-workspace";
 import { ClassesManager } from "@/components/portal/admin/classes-manager";
 import { OverviewStats } from "@/components/portal/admin/overview-stats";
 import { PeopleManager } from "@/components/portal/admin/people-manager";
@@ -29,15 +30,6 @@ export const metadata = { title: "Administration | Training Portal" };
 type AdminPageProps = {
   searchParams: Promise<{ notice?: string; error?: string }>;
 };
-
-const SECTION_LINKS = [
-  { href: "#applications", label: "Applications" },
-  { href: "#appointments", label: "Appointments" },
-  { href: "#classes", label: "Classes" },
-  { href: "#people", label: "People & placements" },
-  { href: "#announcements", label: "Announcements" },
-  { href: "#activity", label: "Activity" },
-];
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
   await requireRole("admin");
@@ -143,44 +135,28 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           Admin access
         </div>
       </header>
-      <nav aria-label="Admin sections">
-        <ul className="flex flex-wrap gap-2 text-sm">
-          {SECTION_LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="inline-flex rounded-full border border-border px-3 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
       <Notice notice={notice} error={error} />
 
-      <OverviewStats stats={stats} />
-
-      <div className="grid gap-10 lg:grid-cols-3">
-        <div className="space-y-10 lg:col-span-2">
-          <ApplicationsReview applications={applications} />
-          <AppointmentsReview appointments={appointments} />
+      <AdminWorkspace
+        overview={<OverviewStats stats={stats} />}
+        applications={<ApplicationsReview applications={applications} />}
+        appointments={<AppointmentsReview appointments={appointments} />}
+        classes={
           <ClassesManager
             classes={classes}
             allocatedByClass={allocatedByClass}
           />
+        }
+        people={
           <PeopleManager
             profiles={profiles}
             classes={classes}
             enrollments={enrollments}
           />
-        </div>
-        <aside className="space-y-10">
-          <AnnouncementsPanel announcements={announcements} />
-          <AuditFeed entries={auditEntries} />
-        </aside>
-      </div>
+        }
+        announcements={<AnnouncementsPanel announcements={announcements} />}
+        activity={<AuditFeed entries={auditEntries} />}
+      />
     </div>
   );
 }

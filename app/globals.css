@@ -2706,6 +2706,88 @@ html {
         flex-direction: column;
     }
 }
+.admin-workspace {
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-tabbar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.45rem;
+    border: 1px solid color-mix(in oklch, var(--primary), var(--border) 84%);
+    border-radius: 1rem;
+    background: color-mix(in oklch, var(--card), var(--primary) 2%);
+    box-shadow: 0 0.8rem 2rem oklch(0.18 0.04 263 / 5%);
+}
+
+.admin-tab {
+    display: flex;
+    min-height: 3.2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition:
+        background 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.admin-tab:hover {
+    color: var(--foreground);
+    background: color-mix(in oklch, var(--primary), transparent 94%);
+    transform: translateY(-1px);
+}
+
+.admin-tab.is-active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 0.45rem 1rem
+        color-mix(in oklch, var(--primary), transparent 72%);
+}
+
+.admin-tab:focus-visible {
+    outline: 3px solid color-mix(in oklch, var(--primary), transparent 55%);
+    outline-offset: 2px;
+}
+
+.admin-tab-short {
+    display: none;
+}
+
+.admin-panel-frame {
+    min-height: 22rem;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border: 1px solid color-mix(in oklch, var(--primary), var(--border) 88%);
+    border-radius: 1.15rem;
+    background: color-mix(in oklch, var(--card), var(--background) 24%);
+}
+
+.admin-panel-content > * {
+    margin-top: 0;
+}
+
+.admin-panel-content > * + * {
+    margin-top: 2rem;
+}
+
+.admin-panel-content #applications,
+.admin-panel-content #appointments,
+.admin-panel-content #classes,
+.admin-panel-content #people,
+.admin-panel-content #announcements,
+.admin-panel-content #activity {
+    scroll-margin-top: 1rem;
+}
+
 .portal-workspace {
     background:
         radial-gradient(
@@ -2794,7 +2876,32 @@ html {
     letter-spacing: -0.02em;
 }
 
+@media (max-width: 900px) {
+    .admin-tabbar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 640px) {
+    .admin-tabbar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .admin-tab {
+        min-height: 3rem;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.67rem;
+    }
+    .admin-tab-label {
+        display: none;
+    }
+    .admin-tab-short {
+        display: inline;
+    }
+    .admin-panel-frame {
+        padding: 0.85rem;
+        border-radius: 0.95rem;
+    }
     .portal-page-header {
         align-items: flex-start;
         flex-direction: column;
