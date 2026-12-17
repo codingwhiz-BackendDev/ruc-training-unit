@@ -15,8 +15,14 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["education", "lifestyle"],
     icons: [
       {
-        src: "/images/redeemers-university-logo.png",
-        sizes: "339x274",
+        src: "/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
