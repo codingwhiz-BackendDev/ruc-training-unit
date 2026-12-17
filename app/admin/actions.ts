@@ -443,6 +443,53 @@ export async function moveStudentAction(formData: FormData) {
   succeed("Student placement updated.");
 }
 
+export async function updateExamSettingsAction(formData: FormData) {
+  const admin = await requireRole("admin");
+  const enabled = formData.get("is_enabled") === "on";
+  const title = String(formData.get("title") ?? "")
+    .trim()
+    .slice(0, 120);
+  const maxScore = Number(formData.get("max_score"));
+  const passMark = Number(formData.get("pass_mark"));
+  if (title.length < 3) fail("Enter an exam title.");
+  if (!Number.isFinite(maxScore) || maxScore <= 0)
+    fail("Maximum score must be greater than zero.");
+  if (!Number.isFinite(passMark) || passMark < 0 || passMark > maxScore)
+    fail("Pass mark must be between zero and the maximum score.");
+
+  const supabase = await createClient();
+  const { data: existing, error: readError } = await supabase
+    .from("exam_settings")
+    .select("id")
+    .limit(1)
+    .maybeSingle();
+  if (readError || !existing)
+    fail("Exam tables are not ready. Run the exam database migration first.");
+  const { error } = await supabase
+    .from("exam_settings")
+    .update({
+      title,
+      is_enabled: enabled,
+      max_score: maxScore,
+      pass_mark: passMark,
+      updated_by: admin.id,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", existing.id);
+  if (error) fail(error.message);
+  await recordAuditLog(supabase, admin.id, {
+    action: enabled ? "exam.enabled" : "exam.disabled",
+    entity: "exam_settings",
+    entityId: existing.id,
+    details: { title, max_score: maxScore, pass_mark: passMark },
+  });
+  succeed(
+    enabled
+      ? "Exam mode is now live for teachers and students."
+      : "Exam mode has been turned off.",
+  );
+}
+
 export async function createAnnouncementAction(formData: FormData) {
   const admin = await requireRole("admin");
   const title = String(formData.get("title") ?? "").trim();

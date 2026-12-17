@@ -5,6 +5,7 @@ import {
   AttendanceSheet,
   type RosterStudent,
 } from "@/components/portal/teacher/attendance-sheet";
+import { ExamScoreSheet } from "@/components/portal/teacher/exam-score-sheet";
 import { SessionDateForm } from "@/components/portal/teacher/session-date-form";
 import {
   PROGRAMME_LABELS,
@@ -17,7 +18,7 @@ import {
   recentSundays,
 } from "@/lib/portal/format";
 import { requireRole } from "@/lib/portal/session";
-import type { ClassRow } from "@/lib/portal/types";
+import type { ClassRow, ExamScore, ExamSetting } from "@/lib/portal/types";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Mark attendance | Training Portal" };
@@ -52,23 +53,28 @@ export default async function TeacherClassPage({
   const sundays = recentSundays(8);
   const sessionDate = date && sundays.includes(date) ? date : sundays[0];
 
-  const [rosterResult, marksResult] = await Promise.all([
-    supabase
-      .from("enrollments")
-      .select("student_id, student:profiles!student_id(full_name, matric_no)")
-      .eq("class_id", classRow.id)
-      .eq("status", "allocated"),
-    supabase
-      .from("attendance")
-      .select("student_id, status")
-      .eq("class_id", classRow.id)
-      .eq("session_date", sessionDate),
-  ]);
+  const [rosterResult, marksResult, examResult, scoreResult] =
+    await Promise.all([
+      supabase
+        .from("enrollments")
+        .select("student_id, student:profiles!student_id(full_name, matric_no)")
+        .eq("class_id", classRow.id)
+        .eq("status", "allocated"),
+      supabase
+        .from("attendance")
+        .select("student_id, status")
+        .eq("class_id", classRow.id)
+        .eq("session_date", sessionDate),
+      supabase.from("exam_settings").select("*").limit(1).maybeSingle(),
+      supabase.from("exam_scores").select("*").eq("class_id", classRow.id),
+    ]);
 
   const roster = ((rosterResult.data ?? []) as unknown as RosterStudent[]).sort(
     (a, b) =>
       (a.student?.full_name ?? "").localeCompare(b.student?.full_name ?? ""),
   );
+  const examSetting = examResult.data as ExamSetting | null;
+  const examScores = (scoreResult.data ?? []) as ExamScore[];
   const marks = Object.fromEntries(
     (
       (marksResult.data ?? []) as {
@@ -123,6 +129,15 @@ export default async function TeacherClassPage({
           />
         )}
       </section>
+
+      {examSetting?.is_enabled && roster.length > 0 ? (
+        <ExamScoreSheet
+          classId={classRow.id}
+          setting={examSetting}
+          roster={roster}
+          scores={examScores}
+        />
+      ) : null}
     </div>
   );
 }

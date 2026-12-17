@@ -12,6 +12,7 @@ import {
   type AuditEntry,
 } from "@/components/portal/admin/audit-feed";
 import { AdminWorkspace } from "@/components/portal/admin/admin-workspace";
+import { ExamControl } from "@/components/portal/admin/exam-control";
 import { ClassesManager } from "@/components/portal/admin/classes-manager";
 import { OverviewStats } from "@/components/portal/admin/overview-stats";
 import { PeopleManager } from "@/components/portal/admin/people-manager";
@@ -21,6 +22,7 @@ import type {
   Announcement,
   ClassRow,
   Enrollment,
+  ExamSetting,
   Profile,
 } from "@/lib/portal/types";
 import { createClient } from "@/lib/supabase/server";
@@ -44,6 +46,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     enrollmentsResult,
     announcementsResult,
     auditResult,
+    examResult,
   ] = await Promise.all([
     supabase.from("profiles").select("*"),
     supabase
@@ -72,6 +75,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       .select("id, action, entity, entity_id, created_at")
       .order("created_at", { ascending: false })
       .limit(12),
+    supabase.from("exam_settings").select("*").limit(1).maybeSingle(),
   ]);
 
   const profiles = (profilesResult.data ?? []) as Profile[];
@@ -84,6 +88,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     []) as unknown as AppointmentWithDetails[];
   const announcements = (announcementsResult.data ?? []) as Announcement[];
   const auditEntries = (auditResult.data ?? []) as AuditEntry[];
+  const examSetting = examResult.data as ExamSetting | null;
 
   const allocatedByClass: Record<string, number> = {};
   for (const enrollment of enrollments) {
@@ -138,7 +143,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       <Notice notice={notice} error={error} />
 
       <AdminWorkspace
-        overview={<OverviewStats stats={stats} />}
+        overview={
+          <div className="space-y-6">
+            <ExamControl setting={examSetting} />
+            <OverviewStats stats={stats} />
+          </div>
+        }
         applications={<ApplicationsReview applications={applications} />}
         appointments={<AppointmentsReview appointments={appointments} />}
         classes={
