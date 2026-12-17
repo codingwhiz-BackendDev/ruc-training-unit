@@ -26,27 +26,27 @@ function isInstalled() {
 
 function getInstallHelp(): InstallHelp {
   const userAgent = navigator.userAgent;
-  const isIOS = /iPad|iPhone|iPod/.test(userAgent);
-  const isAndroid = /Android/.test(userAgent);
+  const isIOS =
+    /iPad|iPhone|iPod/.test(userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   if (isIOS) {
     return {
       title: "Add to your Home Screen",
-      instructions:
-        "In Safari, tap Share, then Add to Home Screen. Other iPhone browsers do not support installing this app.",
+      instructions: "In Safari, tap Share, then Add to Home Screen.",
     };
   }
-  if (isAndroid) {
+  if (/Android/i.test(userAgent)) {
     return {
       title: "Install from your browser",
       instructions:
-        "Open the browser menu and choose Install app or Add to Home screen.",
+        "In Chrome, open the menu and choose Install app or Add to Home screen.",
     };
   }
   return {
     title: "Install from your browser",
     instructions:
-      "Use the install icon in the address bar or open the browser menu and choose Install app.",
+      "In Chrome or Edge, open the browser menu and choose Install Training Portal.",
   };
 }
 
@@ -72,7 +72,7 @@ export function PwaInstallButton() {
       setInstalled(true);
       setInstallEvent(null);
       setHelp(null);
-      setStatus("Training Portal installed.");
+      setStatus("");
     };
 
     window.addEventListener("beforeinstallprompt", handleInstallPrompt);
@@ -92,20 +92,24 @@ export function PwaInstallButton() {
       return;
     }
 
+    const promptEvent = installEvent;
+    setInstallEvent(null);
     setIsInstalling(true);
     setHelp(null);
+    setStatus("");
+
     try {
-      await installEvent.prompt();
-      const choice = await installEvent.userChoice;
-      setInstallEvent(null);
-      setStatus(
-        choice.outcome === "accepted"
-          ? "Training Portal installed."
-          : "Installation was cancelled. You can try again from your browser menu.",
-      );
-      if (choice.outcome === "accepted") setInstalled(true);
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === "accepted") {
+        setInstalled(true);
+      } else {
+        setHelp(getInstallHelp());
+        setStatus(
+          "Installation was cancelled. You can try again from your browser menu.",
+        );
+      }
     } catch {
-      setInstallEvent(null);
       setHelp(getInstallHelp());
     } finally {
       setIsInstalling(false);
@@ -119,12 +123,14 @@ export function PwaInstallButton() {
         className="hero-install-button"
         onClick={install}
         disabled={isInstalling}
+        aria-expanded={help !== null}
+        aria-controls="pwa-install-help"
       >
         <Download aria-hidden="true" className="size-4" />
-        {isInstalling ? "Installing…" : "Install Training Portal"}
+        {isInstalling ? "Opening installer…" : "Install Training Portal"}
       </button>
       {help ? (
-        <p className="hero-install-help">
+        <p id="pwa-install-help" className="hero-install-help" role="status">
           <Smartphone aria-hidden="true" className="size-4 shrink-0" />
           <span>
             <strong>{help.title}.</strong> {help.instructions}

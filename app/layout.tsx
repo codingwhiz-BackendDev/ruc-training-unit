@@ -34,11 +34,23 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/images/redeemers-university-logo.png",
+        url: "/images/pwa-icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        url: "/images/pwa-icon-512.png",
+        sizes: "512x512",
         type: "image/png",
       },
     ],
-    apple: "/images/redeemers-university-logo.png",
+    apple: [
+      {
+        url: "/images/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
 };
 

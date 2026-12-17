@@ -12,6 +12,9 @@ import {
   type AuditEntry,
 } from "@/components/portal/admin/audit-feed";
 import { AdminDirectory } from "@/components/portal/admin/admin-directory";
+import { AdminWorkspace } from "@/components/portal/admin/admin-workspace";
+import { ClassesManager } from "@/components/portal/admin/classes-manager";
+import { ExamControl } from "@/components/portal/admin/exam-control";
 import { OverviewStats } from "@/components/portal/admin/overview-stats";
 import { Notice } from "@/components/portal/notice";
 import { requireRole } from "@/lib/portal/session";
@@ -19,6 +22,7 @@ import type {
   Announcement,
   ClassRow,
   Enrollment,
+  ExamSetting,
   Profile,
 } from "@/lib/portal/types";
 import { createClient } from "@/lib/supabase/server";
@@ -28,14 +32,6 @@ export const metadata = { title: "Administration | Training Portal" };
 type AdminPageProps = {
   searchParams: Promise<{ notice?: string; error?: string }>;
 };
-
-const SECTION_LINKS = [
-  { href: "#directory", label: "Directory" },
-  { href: "#applications", label: "Applications" },
-  { href: "#appointments", label: "Appointments" },
-  { href: "#announcements", label: "Announcements" },
-  { href: "#activity", label: "Activity" },
-];
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
   await requireRole("admin");
@@ -50,6 +46,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     enrollmentsResult,
     announcementsResult,
     auditResult,
+    examResult,
   ] = await Promise.all([
     supabase.from("profiles").select("*"),
     supabase
@@ -78,10 +75,10 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
       .select("id, action, entity, entity_id, created_at")
       .order("created_at", { ascending: false })
       .limit(12),
+    supabase.from("exam_settings").select("*").limit(1).maybeSingle(),
   ]);
 
   const profiles = (profilesResult.data ?? []) as Profile[];
-  const roleCounts = profiles;
   const enrollments = (enrollmentsResult.data ?? []) as Enrollment[];
   const classes = (classesResult.data ?? []) as ClassRow[];
   const applications = (applicationsResult.data ??
@@ -90,6 +87,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     []) as unknown as AppointmentWithDetails[];
   const announcements = (announcementsResult.data ?? []) as Announcement[];
   const auditEntries = (auditResult.data ?? []) as AuditEntry[];
+  const examSetting = examResult.data as ExamSetting | null;
 
   const allocatedByClass: Record<string, number> = {};
   for (const enrollment of enrollments) {
@@ -102,11 +100,11 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const stats = [
     {
       label: "Students",
-      value: roleCounts.filter((row) => row.role === "student").length,
+      value: profiles.filter((row) => row.role === "student").length,
     },
     {
       label: "Teachers",
-      value: roleCounts.filter((row) => row.role === "teacher").length,
+      value: profiles.filter((row) => row.role === "teacher").length,
     },
     {
       label: "Allocated",
@@ -141,42 +139,35 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           Admin access
         </div>
       </header>
-      <nav aria-label="Admin sections">
-        <ul className="flex flex-wrap gap-2 text-sm">
-          {SECTION_LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="inline-flex rounded-full border border-border px-3 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
       <Notice notice={notice} error={error} />
 
-      <OverviewStats stats={stats} />
-
-      <AdminDirectory
-        profiles={profiles}
-        classes={classes}
-        enrollments={enrollments}
-        allocatedByClass={allocatedByClass}
+      <AdminWorkspace
+        overview={
+          <div className="space-y-6">
+            <ExamControl setting={examSetting} />
+            <OverviewStats stats={stats} />
+          </div>
+        }
+        applications={<ApplicationsReview applications={applications} />}
+        appointments={<AppointmentsReview appointments={appointments} />}
+        classes={
+          <ClassesManager
+            classes={classes}
+            profiles={profiles}
+            allocatedByClass={allocatedByClass}
+          />
+        }
+        people={
+          <AdminDirectory
+            profiles={profiles}
+            classes={classes}
+            enrollments={enrollments}
+            allocatedByClass={allocatedByClass}
+          />
+        }
+        announcements={<AnnouncementsPanel announcements={announcements} />}
+        activity={<AuditFeed entries={auditEntries} />}
       />
-
-      <div className="grid gap-10 lg:grid-cols-3">
-        <div className="space-y-10 lg:col-span-2">
-          <ApplicationsReview applications={applications} />
-          <AppointmentsReview appointments={appointments} />
-        </div>
-        <aside className="space-y-10">
-          <AnnouncementsPanel announcements={announcements} />
-          <AuditFeed entries={auditEntries} />
-        </aside>
-      </div>
     </div>
   );
 }

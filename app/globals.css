@@ -304,12 +304,12 @@ html {
     background:
         linear-gradient(
             90deg,
-            oklch(1 0 0 / 97%) 0%,
-            oklch(1 0 0 / 88%) 34%,
-            oklch(1 0 0 / 35%) 70%,
-            oklch(1 0 0 / 8%) 100%
+            oklch(0.97 0.012 85 / 91%) 0%,
+            oklch(0.97 0.012 85 / 76%) 30%,
+            oklch(0.2 0.07 263 / 13%) 66%,
+            oklch(0.12 0.05 263 / 58%) 100%
         ),
-        linear-gradient(0deg, oklch(1 0 0 / 90%), transparent 30%);
+        linear-gradient(0deg, oklch(0.12 0.05 263 / 48%), transparent 38%);
 }
 
 .hero-grain {
@@ -409,8 +409,7 @@ html {
     justify-content: center;
     gap: 0.65rem;
     padding: 0.7rem 1rem;
-    border: 1px solid
-        color-mix(in oklch, var(--foreground), transparent 67%);
+    border: 1px solid color-mix(in oklch, var(--foreground), transparent 67%);
     border-radius: var(--radius-md);
     color: var(--foreground);
     font-size: 0.9rem;
@@ -502,8 +501,7 @@ html {
 
 .hero-programmes li {
     padding: 0.42rem 0.7rem;
-    border: 1px solid
-        color-mix(in oklch, var(--foreground), transparent 82%);
+    border: 1px solid color-mix(in oklch, var(--foreground), transparent 82%);
     border-radius: 999px;
     color: color-mix(in oklch, var(--foreground), transparent 15%);
     font-size: 0.72rem;
@@ -1327,9 +1325,12 @@ html {
     }
 
     .hero-shade {
-        background:
-            linear-gradient(90deg, oklch(1 0 0 / 96%), oklch(1 0 0 / 60%)),
-            linear-gradient(0deg, oklch(1 0 0 / 92%), transparent 72%);
+        background: linear-gradient(
+            180deg,
+            oklch(0.97 0.012 85 / 84%) 0%,
+            oklch(0.97 0.012 85 / 62%) 48%,
+            oklch(0.12 0.05 263 / 56%) 100%
+        );
     }
 
     .hero-content {
@@ -2705,6 +2706,88 @@ html {
         flex-direction: column;
     }
 }
+.admin-workspace {
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-tabbar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.45rem;
+    border: 1px solid color-mix(in oklch, var(--primary), var(--border) 84%);
+    border-radius: 1rem;
+    background: color-mix(in oklch, var(--card), var(--primary) 2%);
+    box-shadow: 0 0.8rem 2rem oklch(0.18 0.04 263 / 5%);
+}
+
+.admin-tab {
+    display: flex;
+    min-height: 3.2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 0.7rem;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.78rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition:
+        background 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.admin-tab:hover {
+    color: var(--foreground);
+    background: color-mix(in oklch, var(--primary), transparent 94%);
+    transform: translateY(-1px);
+}
+
+.admin-tab.is-active {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: 0 0.45rem 1rem
+        color-mix(in oklch, var(--primary), transparent 72%);
+}
+
+.admin-tab:focus-visible {
+    outline: 3px solid color-mix(in oklch, var(--primary), transparent 55%);
+    outline-offset: 2px;
+}
+
+.admin-tab-short {
+    display: none;
+}
+
+.admin-panel-frame {
+    min-height: 22rem;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    border: 1px solid color-mix(in oklch, var(--primary), var(--border) 88%);
+    border-radius: 1.15rem;
+    background: color-mix(in oklch, var(--card), var(--background) 24%);
+}
+
+.admin-panel-content > * {
+    margin-top: 0;
+}
+
+.admin-panel-content > * + * {
+    margin-top: 2rem;
+}
+
+.admin-panel-content #applications,
+.admin-panel-content #appointments,
+.admin-panel-content #classes,
+.admin-panel-content #people,
+.admin-panel-content #announcements,
+.admin-panel-content #activity {
+    scroll-margin-top: 1rem;
+}
+
 .portal-workspace {
     background:
         radial-gradient(
@@ -2793,7 +2876,32 @@ html {
     letter-spacing: -0.02em;
 }
 
+@media (max-width: 900px) {
+    .admin-tabbar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 640px) {
+    .admin-tabbar {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .admin-tab {
+        min-height: 3rem;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.67rem;
+    }
+    .admin-tab-label {
+        display: none;
+    }
+    .admin-tab-short {
+        display: inline;
+    }
+    .admin-panel-frame {
+        padding: 0.85rem;
+        border-radius: 0.95rem;
+    }
     .portal-page-header {
         align-items: flex-start;
         flex-direction: column;

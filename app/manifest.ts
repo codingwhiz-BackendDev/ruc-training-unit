@@ -13,6 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#ffffff",
     lang: "en-NG",
     categories: ["education", "lifestyle"],
+    prefer_related_applications: false,
     icons: [
       {
         src: "/icon-192.png",
@@ -26,19 +27,25 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
         purpose: "any",
       },
+      {
+        src: "/images/pwa-icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
     shortcuts: [
       {
         name: "Student sign in",
         short_name: "Sign in",
         url: "/auth/login",
-        icons: [{ src: "/images/redeemers-university-logo.png", sizes: "339x274" }],
+        icons: [{ src: "/icon-192.png", sizes: "192x192" }],
       },
       {
         name: "Create an account",
         short_name: "Sign up",
         url: "/auth/sign-up",
-        icons: [{ src: "/images/redeemers-university-logo.png", sizes: "339x274" }],
+        icons: [{ src: "/icon-192.png", sizes: "192x192" }],
       },
     ],
   };

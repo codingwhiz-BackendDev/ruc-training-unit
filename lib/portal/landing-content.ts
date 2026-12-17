@@ -23,10 +23,10 @@ export const PROGRAMME_STORIES: Record<ProgrammeId, ProgrammeStory> = {
       "Prayer and the daily walk with God",
       "The fundamental doctrines of the Christian faith",
     ],
-    duration: "[TODO: confirm duration]",
-    prerequisite: "[TODO: confirm prerequisite]",
-    outcome: "[TODO: confirm outcome] Foundation certificate",
-    nextStart: "[TODO: add next start date]",
+    duration: "Details announced by the Training Department",
+    prerequisite: "Details announced by the Training Department",
+    outcome: "Foundation pathway",
+    nextStart: "Next intake to be announced",
   },
   baptismal: {
     image: "/images/bible-study-hero.jpg",
@@ -39,10 +39,10 @@ export const PROGRAMME_STORIES: Record<ProgrammeId, ProgrammeStory> = {
       "Christian conduct and the life of a baptised believer",
       "The spiritual disciplines that sustain your walk",
     ],
-    duration: "[TODO: confirm duration]",
-    prerequisite: "[TODO: confirm prerequisite]",
+    duration: "Details announced by the Training Department",
+    prerequisite: "Details announced by the Training Department",
     outcome: "Baptism preparation",
-    nextStart: "[TODO: add next start date]",
+    nextStart: "Next intake to be announced",
   },
   workers: {
     image: "/images/nigerian-classroom.jpg",
@@ -55,10 +55,10 @@ export const PROGRAMME_STORIES: Record<ProgrammeId, ProgrammeStory> = {
       "The roles, obligations and character expected of workers",
       "Ministry administration for those serving in the church",
     ],
-    duration: "[TODO: confirm duration]",
-    prerequisite: "[TODO: confirm prerequisite]",
-    outcome: "[TODO: confirm workers' posting process]",
-    nextStart: "[TODO: add next start date]",
+    duration: "Details announced by the Training Department",
+    prerequisite: "Details announced by the Training Department",
+    outcome: "Service pathway",
+    nextStart: "Next intake to be announced",
   },
 };
 
@@ -68,12 +68,12 @@ export const START_STEPS = [
     body: "Pick the programme that fits you, then create your account with your name, matric number and academic details.",
   },
   {
-    title: "Confirm your email",
-    body: "Open the confirmation link we send you. Your place is reserved once your email address is confirmed.",
+    title: "Get your class",
+    body: "Once your account is ready, teacher-led classes in your selected programme are checked for capacity and you receive the best available placement.",
   },
   {
-    title: "Get your class",
-    body: "You are placed in the programme class with the most room, and its teacher, venue and time appear on your dashboard. If every class is full, you join the waiting list and are placed automatically when a seat opens.",
+    title: "Check your dashboard",
+    body: "Your assigned teacher, venue and Sunday time appear on your dashboard. If every teacher-led class is full, you stay on the waiting list until a place opens.",
   },
   {
     title: "Attend on Sundays",
@@ -105,14 +105,16 @@ export const LANDING_QUESTIONS = [
   {
     question: "Is it compulsory?",
     answer:
-      "[TODO: confirm whether Training Department participation is compulsory and for whom.]",
+      "Participation guidance varies by programme. The Training Department will confirm the applicable requirement before registration.",
   },
   {
     question: "How long is each programme?",
-    answer: "[TODO: add the verified duration for each programme.]",
+    answer:
+      "Programme duration will be confirmed by the Training Department for each intake.",
   },
   {
     question: "Do I get a certificate?",
-    answer: "[TODO: confirm certificate eligibility and issuing process.]",
+    answer:
+      "Certificate eligibility and the issuing process will be confirmed by the Training Department.",
   },
 ];
