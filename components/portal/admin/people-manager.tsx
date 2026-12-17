@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
 import {
   assignTeacherToClassAction,
   moveStudentAction,
@@ -29,6 +33,8 @@ export function PeopleManager({
 }: PeopleManagerProps) {
   const teachers = profiles.filter((profile) => profile.role === "teacher");
   const students = profiles.filter((profile) => profile.role === "student");
+  const [teacherSearch, setTeacherSearch] = useState("");
+  const [studentSearch, setStudentSearch] = useState("");
   const assignedTeacherIds = new Set(
     classes.flatMap((classRow) =>
       [classRow.head_teacher_id, classRow.assistant_teacher_id].filter(Boolean),
@@ -36,6 +42,44 @@ export function PeopleManager({
   );
   const classesForProgramme = (programmeId: string) =>
     classes.filter((classRow) => classRow.programme_id === programmeId);
+  const teacherQuery = teacherSearch.trim().toLocaleLowerCase();
+  const studentQuery = studentSearch.trim().toLocaleLowerCase();
+  const filteredTeachers = teachers.filter((teacher) => {
+    if (!teacherQuery) return true;
+    const currentClass = classes.find(
+      (classRow) =>
+        classRow.head_teacher_id === teacher.id ||
+        classRow.assistant_teacher_id === teacher.id,
+    );
+    return [teacher.full_name, teacher.email, currentClass?.name]
+      .filter(Boolean)
+      .join(" ")
+      .toLocaleLowerCase()
+      .includes(teacherQuery);
+  });
+  const filteredStudents = students.filter((student) => {
+    if (!studentQuery) return true;
+    const enrollment = enrollments.find((row) => row.student_id === student.id);
+    const currentClass = classes.find(
+      (classRow) => classRow.id === enrollment?.class_id,
+    );
+    return [
+      student.full_name,
+      student.email,
+      student.matric_no,
+      student.department,
+      student.faculty,
+      student.academic_level,
+      enrollment?.programme_id
+        ? PROGRAMME_LABELS[enrollment.programme_id]
+        : null,
+      currentClass?.name,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLocaleLowerCase()
+      .includes(studentQuery);
+  });
 
   return (
     <section
@@ -66,14 +110,33 @@ export function PeopleManager({
             }{" "}
             teacher(s) currently have no class assignment.
           </CardDescription>
+          <div className="space-y-2">
+            <label
+              htmlFor="admin-teacher-search"
+              className="text-sm font-medium"
+            >
+              Search teachers
+            </label>
+            <Input
+              id="admin-teacher-search"
+              type="search"
+              placeholder="Name, email or class"
+              value={teacherSearch}
+              onChange={(event) => setTeacherSearch(event.target.value)}
+            />
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
           {teachers.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No teacher accounts yet.
             </p>
+          ) : filteredTeachers.length === 0 ? (
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              No teachers match “{teacherSearch}”.
+            </p>
           ) : (
-            teachers.map((teacher) => {
+            filteredTeachers.map((teacher) => {
               const currentClass = classes.find(
                 (classRow) =>
                   classRow.head_teacher_id === teacher.id ||
@@ -156,14 +219,33 @@ export function PeopleManager({
             Every student can be placed in a teacher-led class or returned to
             the waiting list.
           </CardDescription>
+          <div className="space-y-2">
+            <label
+              htmlFor="admin-student-search"
+              className="text-sm font-medium"
+            >
+              Search students
+            </label>
+            <Input
+              id="admin-student-search"
+              type="search"
+              placeholder="Name, email, matric number, programme or class"
+              value={studentSearch}
+              onChange={(event) => setStudentSearch(event.target.value)}
+            />
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
           {students.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No student accounts yet.
             </p>
+          ) : filteredStudents.length === 0 ? (
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              No students match “{studentSearch}”.
+            </p>
           ) : (
-            students.map((student) => {
+            filteredStudents.map((student) => {
               const enrollment = enrollments.find(
                 (row) => row.student_id === student.id,
               );

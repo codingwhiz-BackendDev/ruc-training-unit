@@ -1,5 +1,6 @@
 -- Exam mode for the RUC Training Department portal.
--- Run this once in the connected Supabase SQL editor.
+
+begin;
 
 create table if not exists public.exam_settings (
   id uuid primary key default gen_random_uuid(),
@@ -35,6 +36,11 @@ where not exists (select 1 from public.exam_settings);
 
 alter table public.exam_settings enable row level security;
 alter table public.exam_scores enable row level security;
+
+grant select on public.exam_settings to authenticated;
+grant update (title, is_enabled, max_score, pass_mark, updated_by, updated_at)
+  on public.exam_settings to authenticated;
+grant select, insert, update on public.exam_scores to authenticated;
 
 drop policy if exists "Authenticated users can view exam settings" on public.exam_settings;
 create policy "Authenticated users can view exam settings"
@@ -76,6 +82,12 @@ create policy "Teachers enter assigned class scores"
         and (c.head_teacher_id = auth.uid() or c.assistant_teacher_id = auth.uid())
     )
     and exists (
+      select 1 from public.enrollments e
+      where e.student_id = exam_scores.student_id
+        and e.class_id = exam_scores.class_id
+        and e.status = 'allocated'
+    )
+    and exists (
       select 1 from public.exam_settings e
       where e.id = exam_scores.exam_id and e.is_enabled = true
     )
@@ -89,4 +101,23 @@ create policy "Teachers update assigned class scores"
     where c.id = exam_scores.class_id
       and (c.head_teacher_id = auth.uid() or c.assistant_teacher_id = auth.uid())
   ))
-  with check (graded_by = auth.uid());
+  with check (
+    graded_by = auth.uid()
+    and exists (
+      select 1 from public.classes c
+      where c.id = exam_scores.class_id
+        and (c.head_teacher_id = auth.uid() or c.assistant_teacher_id = auth.uid())
+    )
+    and exists (
+      select 1 from public.enrollments e
+      where e.student_id = exam_scores.student_id
+        and e.class_id = exam_scores.class_id
+        and e.status = 'allocated'
+    )
+    and exists (
+      select 1 from public.exam_settings e
+      where e.id = exam_scores.exam_id and e.is_enabled = true
+    )
+  );
+
+commit;

@@ -1,5 +1,10 @@
-const CACHE_NAME = "ruc-training-v1";
-const APP_SHELL = ["/", "/manifest.webmanifest", "/images/redeemers-university-logo.png"];
+const CACHE_NAME = "ruc-training-v2";
+const APP_SHELL = [
+  "/",
+  "/manifest.webmanifest",
+  "/images/pwa-icon-192.png",
+  "/images/pwa-icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
