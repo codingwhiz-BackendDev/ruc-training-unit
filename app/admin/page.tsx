@@ -11,9 +11,8 @@ import {
   AuditFeed,
   type AuditEntry,
 } from "@/components/portal/admin/audit-feed";
-import { ClassesManager } from "@/components/portal/admin/classes-manager";
+import { AdminDirectory } from "@/components/portal/admin/admin-directory";
 import { OverviewStats } from "@/components/portal/admin/overview-stats";
-import { PeopleManager } from "@/components/portal/admin/people-manager";
 import { Notice } from "@/components/portal/notice";
 import { requireRole } from "@/lib/portal/session";
 import type {
@@ -31,10 +30,9 @@ type AdminPageProps = {
 };
 
 const SECTION_LINKS = [
+  { href: "#directory", label: "Directory" },
   { href: "#applications", label: "Applications" },
   { href: "#appointments", label: "Appointments" },
-  { href: "#classes", label: "Classes" },
-  { href: "#people", label: "People & placements" },
   { href: "#announcements", label: "Announcements" },
   { href: "#activity", label: "Activity" },
 ];
@@ -162,19 +160,17 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
       <OverviewStats stats={stats} />
 
+      <AdminDirectory
+        profiles={profiles}
+        classes={classes}
+        enrollments={enrollments}
+        allocatedByClass={allocatedByClass}
+      />
+
       <div className="grid gap-10 lg:grid-cols-3">
         <div className="space-y-10 lg:col-span-2">
           <ApplicationsReview applications={applications} />
           <AppointmentsReview appointments={appointments} />
-          <ClassesManager
-            classes={classes}
-            allocatedByClass={allocatedByClass}
-          />
-          <PeopleManager
-            profiles={profiles}
-            classes={classes}
-            enrollments={enrollments}
-          />
         </div>
         <aside className="space-y-10">
           <AnnouncementsPanel announcements={announcements} />
