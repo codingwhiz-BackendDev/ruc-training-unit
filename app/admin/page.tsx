@@ -11,11 +11,11 @@ import {
   AuditFeed,
   type AuditEntry,
 } from "@/components/portal/admin/audit-feed";
+import { AdminDirectory } from "@/components/portal/admin/admin-directory";
 import { AdminWorkspace } from "@/components/portal/admin/admin-workspace";
-import { ExamControl } from "@/components/portal/admin/exam-control";
 import { ClassesManager } from "@/components/portal/admin/classes-manager";
+import { ExamControl } from "@/components/portal/admin/exam-control";
 import { OverviewStats } from "@/components/portal/admin/overview-stats";
-import { PeopleManager } from "@/components/portal/admin/people-manager";
 import { Notice } from "@/components/portal/notice";
 import { requireRole } from "@/lib/portal/session";
 import type {
@@ -79,7 +79,6 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   ]);
 
   const profiles = (profilesResult.data ?? []) as Profile[];
-  const roleCounts = profiles;
   const enrollments = (enrollmentsResult.data ?? []) as Enrollment[];
   const classes = (classesResult.data ?? []) as ClassRow[];
   const applications = (applicationsResult.data ??
@@ -101,11 +100,11 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const stats = [
     {
       label: "Students",
-      value: roleCounts.filter((row) => row.role === "student").length,
+      value: profiles.filter((row) => row.role === "student").length,
     },
     {
       label: "Teachers",
-      value: roleCounts.filter((row) => row.role === "teacher").length,
+      value: profiles.filter((row) => row.role === "teacher").length,
     },
     {
       label: "Allocated",
@@ -159,10 +158,11 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           />
         }
         people={
-          <PeopleManager
+          <AdminDirectory
             profiles={profiles}
             classes={classes}
             enrollments={enrollments}
+            allocatedByClass={allocatedByClass}
           />
         }
         announcements={<AnnouncementsPanel announcements={announcements} />}
