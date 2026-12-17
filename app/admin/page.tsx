@@ -154,6 +154,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         classes={
           <ClassesManager
             classes={classes}
+            profiles={profiles}
             allocatedByClass={allocatedByClass}
           />
         }

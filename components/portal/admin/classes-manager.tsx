@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { rebalanceProgrammeAction, saveClassAction } from "@/app/admin/actions";
 import { SubmitButton } from "@/components/portal/submit-button";
 import { Button } from "@/components/ui/button";
@@ -16,17 +19,42 @@ import {
   PROGRAMME_LABELS,
 } from "@/lib/portal/constants";
 
-import type { ClassRow } from "@/lib/portal/types";
+import type { ClassRow, Profile } from "@/lib/portal/types";
 
 type ClassesManagerProps = {
   classes: ClassRow[];
+  profiles: Profile[];
   allocatedByClass: Record<string, number>;
 };
 
 export function ClassesManager({
   classes,
+  profiles,
   allocatedByClass,
 }: ClassesManagerProps) {
+  const [search, setSearch] = useState("");
+  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const visibleClasses = classes.filter((classRow) => {
+    if (!normalizedSearch) return true;
+
+    const assignedTeachers = profiles.filter(
+      (profile) =>
+        profile.id === classRow.head_teacher_id ||
+        profile.id === classRow.assistant_teacher_id,
+    );
+    const searchableText = [
+      classRow.name,
+      classRow.venue,
+      PROGRAMME_LABELS[classRow.programme_id],
+      ...assignedTeachers.flatMap((teacher) => [teacher.full_name, teacher.email]),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLocaleLowerCase();
+
+    return searchableText.includes(normalizedSearch);
+  });
+
   return (
     <section
       id="classes"
@@ -43,10 +71,31 @@ export function ClassesManager({
         </p>
       </div>
 
+      <div className="max-w-xl space-y-2">
+        <Label htmlFor="admin-class-search">Search classes and teachers</Label>
+        <Input
+          id="admin-class-search"
+          type="search"
+          placeholder="Class, venue, programme, teacher name or email"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+        <p className="text-xs text-muted-foreground" aria-live="polite">
+          Showing {visibleClasses.length} of {classes.length} classes.
+        </p>
+      </div>
+
+      {visibleClasses.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-border p-6 text-sm text-muted-foreground">
+          No classes or teachers match “{search}”.
+        </p>
+      ) : null}
+
       {PROGRAMME_IDS.map((programmeId) => {
-        const programmeClasses = classes.filter(
+        const programmeClasses = visibleClasses.filter(
           (classRow) => classRow.programme_id === programmeId,
         );
+        if (programmeClasses.length === 0) return null;
         return (
           <div key={programmeId} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
