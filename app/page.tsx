@@ -13,7 +13,7 @@ import { Questions } from "@/components/portal/landing/questions";
 import { ScrollProgress } from "@/components/portal/landing/scroll-progress";
 import { SplitText } from "@/components/portal/landing/split-text";
 import { StartSteps } from "@/components/portal/landing/start-steps";
-import { Testimonials } from "@/components/portal/landing/testimonials";
+
 import { Welcome } from "@/components/portal/landing/welcome";
 import { SiteHeader } from "@/components/portal/site-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -51,7 +51,6 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         <AllocationShowcase />
         <StartSteps />
         <DashboardShowcase />
-        <Testimonials />
         <section
           id="teachers"
           aria-labelledby="teacher-heading"
