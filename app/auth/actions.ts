@@ -34,6 +34,10 @@ export async function signInAction(
 ): Promise<AuthFormState> {
   const email = readText(formData, "email", 254).toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const intendedRole = String(formData.get("role_intent") ?? "");
+  if (!isOneOf(SIGN_UP_ROLES, intendedRole)) {
+    return { error: "Choose Student or Teacher to continue." };
+  }
   if (!email || !password) return { error: "Enter your email and password." };
 
   const supabase = await createClient();
@@ -70,6 +74,23 @@ export async function signInAction(
     return {
       error:
         "Your profile has an unrecognized role. Ask the portal owner to correct your role in the profiles table.",
+    };
+  }
+
+  if (role !== intendedRole) {
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) redirect(ROLE_HOME[role]);
+
+    if (role === "admin") {
+      return {
+        error:
+          "Administrator accounts use the separate administrator sign-in page.",
+      };
+    }
+
+    const roleLabel = role === "teacher" ? "Teacher" : "Student";
+    return {
+      error: `This is a ${roleLabel.toLowerCase()} account. Choose ${roleLabel} above and sign in again.`,
     };
   }
 
