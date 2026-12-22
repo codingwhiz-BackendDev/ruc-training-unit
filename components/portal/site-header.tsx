@@ -30,10 +30,10 @@ export async function SiteHeader() {
           >
             <span className="brand-logo-frame">
               <Image
-                src="/images/redeemers-university-logo.png"
+                src="/images/redeemers-chapel-training-seal.jpg"
                 alt=""
                 width={42}
-                height={36}
+                height={42}
                 priority
               />
             </span>

@@ -39,28 +39,29 @@
 :root {
     color-scheme: light;
     --background: oklch(1 0 0);
-    --foreground: oklch(0.2 0.03 150);
+    --foreground: oklch(0.23 0.03 250);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.2 0.03 150);
+    --card-foreground: oklch(0.23 0.03 250);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.2 0.03 150);
-    --primary: oklch(0.46 0.12 150);
-    --primary-foreground: oklch(0.99 0.01 130);
-    --secondary: oklch(0.965 0.025 140);
-    --secondary-foreground: oklch(0.2 0.03 150);
-    --muted: oklch(0.965 0.015 140);
-    --muted-foreground: oklch(0.45 0.025 150);
-    --accent: oklch(0.94 0.16 126);
-    --accent-foreground: oklch(0.2 0.03 150);
+    --popover-foreground: oklch(0.23 0.03 250);
+    --primary: oklch(0.33 0.09 250);
+    --primary-foreground: oklch(0.99 0.008 225);
+    --secondary: oklch(0.96 0.02 225);
+    --secondary-foreground: oklch(0.23 0.03 250);
+    --muted: oklch(0.965 0.01 240);
+    --muted-foreground: oklch(0.48 0.025 250);
+    --accent: oklch(0.78 0.13 84);
+    --accent-foreground: oklch(0.23 0.03 250);
     --destructive: oklch(0.52 0.19 27);
-    --border: oklch(0.915 0.02 145);
-    --input: oklch(0.9 0.02 145);
-    --ring: oklch(0.6 0.13 150);
-    --success: oklch(0.5 0.12 150);
+    --border: oklch(0.91 0.018 230);
+    --input: oklch(0.89 0.018 230);
+    --ring: oklch(0.54 0.09 250);
+    --success: oklch(0.46 0.095 157);
     --warning: oklch(0.6 0.13 70);
-    --deep: oklch(0.2 0.04 152);
-    --deep-foreground: oklch(0.98 0.02 130);
-    --lime: oklch(0.94 0.16 126);
+    --deep: oklch(0.2 0.06 250);
+    --deep-foreground: oklch(0.98 0.01 225);
+    --lime: oklch(0.78 0.13 84);
+    --brand-green: oklch(0.42 0.09 157);
     --radius: 0.625rem;
 }
 
@@ -342,16 +343,12 @@ html {
     align-items: center;
     gap: 0.8rem;
     margin: 0;
-    color: var(--primary);
+    color: var(--brand-green);
     font-size: 0.69rem;
     font-weight: 600;
     letter-spacing: 0.17em;
     line-height: 1.4;
     text-transform: uppercase;
-}
-
-.hero-kicker {
-    color: var(--primary);
 }
 
 .hero-kicker-line,
@@ -1572,31 +1569,32 @@ html {
 .auth-page {
     color: var(--foreground);
     color-scheme: light;
-    --background: oklch(0.975 0.008 145);
-    --foreground: oklch(0.24 0.02 150);
-    --card: oklch(0.99 0.004 145);
-    --card-foreground: oklch(0.24 0.02 150);
-    --popover: oklch(0.99 0.004 145);
-    --popover-foreground: oklch(0.24 0.02 150);
-    --primary: oklch(0.36 0.11 150);
-    --primary-foreground: oklch(0.98 0.01 145);
-    --secondary: oklch(0.94 0.02 145);
-    --secondary-foreground: oklch(0.24 0.02 150);
-    --muted: oklch(0.945 0.01 145);
-    --muted-foreground: oklch(0.48 0.02 150);
-    --accent: oklch(0.84 0.12 128);
-    --accent-foreground: oklch(0.24 0.03 145);
+    --background: oklch(0.975 0.01 225);
+    --foreground: oklch(0.24 0.03 250);
+    --card: oklch(0.99 0.006 225);
+    --card-foreground: oklch(0.24 0.03 250);
+    --popover: oklch(0.99 0.006 225);
+    --popover-foreground: oklch(0.24 0.03 250);
+    --primary: oklch(0.33 0.09 250);
+    --primary-foreground: oklch(0.98 0.01 225);
+    --secondary: oklch(0.94 0.02 225);
+    --secondary-foreground: oklch(0.24 0.03 250);
+    --muted: oklch(0.945 0.01 240);
+    --muted-foreground: oklch(0.48 0.025 250);
+    --accent: oklch(0.77 0.14 84);
+    --accent-foreground: oklch(0.24 0.03 250);
     --destructive: oklch(0.52 0.19 27);
-    --border: oklch(0.88 0.012 145);
-    --input: oklch(0.88 0.012 145);
-    --ring: oklch(0.55 0.08 150);
-    --deep: oklch(0.2 0.07 150);
-    --deep-foreground: oklch(0.97 0.012 145);
-    --lime: oklch(0.79 0.12 128);
+    --border: oklch(0.88 0.016 230);
+    --input: oklch(0.88 0.016 230);
+    --ring: oklch(0.52 0.085 250);
+    --deep: oklch(0.2 0.06 250);
+    --deep-foreground: oklch(0.97 0.012 225);
+    --lime: oklch(0.77 0.14 84);
+    --brand-green: oklch(0.42 0.09 157);
     background:
         radial-gradient(
             ellipse at 50% 0%,
-            oklch(0.91 0.035 128 / 42%),
+            oklch(0.91 0.035 84 / 24%),
             transparent 38%
         ),
         var(--background);
@@ -3446,12 +3444,12 @@ html {
 }
 
 .auth-page {
-    --foreground: oklch(0.24 0.02 150);
-    --card-foreground: oklch(0.24 0.02 150);
-    --popover-foreground: oklch(0.24 0.02 150);
-    --secondary-foreground: oklch(0.24 0.02 150);
-    --muted-foreground: oklch(0.48 0.02 150);
-    --ring: oklch(0.55 0.08 150);
+    --foreground: oklch(0.24 0.03 250);
+    --card-foreground: oklch(0.24 0.03 250);
+    --popover-foreground: oklch(0.24 0.03 250);
+    --secondary-foreground: oklch(0.24 0.03 250);
+    --muted-foreground: oklch(0.48 0.025 250);
+    --ring: oklch(0.52 0.085 250);
 }
 
 .attendance-ring circle:last-child,

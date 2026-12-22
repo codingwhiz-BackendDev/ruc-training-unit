@@ -28,10 +28,10 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
             <div className="auth-aside-copy relative z-10 max-w-sm space-y-4">
               <span className="auth-crest">
                 <Image
-                  src="/images/redeemers-university-logo.png"
-                  alt="Redeemer’s University crest"
+                  src="/images/redeemers-chapel-training-seal.jpg"
+                  alt="Redeemer’s University Chapel of Power Training Department crest"
                   width={88}
-                  height={76}
+                  height={88}
                   priority
                 />
               </span>
