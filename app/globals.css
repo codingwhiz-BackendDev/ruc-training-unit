@@ -39,28 +39,28 @@
 :root {
     color-scheme: light;
     --background: oklch(1 0 0);
-    --foreground: oklch(0.2 0.03 150);
+    --foreground: oklch(0.22 0.035 260);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.2 0.03 150);
+    --card-foreground: oklch(0.22 0.035 260);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.2 0.03 150);
-    --primary: oklch(0.46 0.12 150);
-    --primary-foreground: oklch(0.99 0.01 130);
-    --secondary: oklch(0.965 0.025 140);
-    --secondary-foreground: oklch(0.2 0.03 150);
-    --muted: oklch(0.965 0.015 140);
-    --muted-foreground: oklch(0.45 0.025 150);
-    --accent: oklch(0.94 0.16 126);
-    --accent-foreground: oklch(0.2 0.03 150);
+    --popover-foreground: oklch(0.22 0.035 260);
+    --primary: oklch(0.39 0.13 260);
+    --primary-foreground: oklch(0.99 0.008 85);
+    --secondary: oklch(0.965 0.012 85);
+    --secondary-foreground: oklch(0.22 0.035 260);
+    --muted: oklch(0.965 0.008 255);
+    --muted-foreground: oklch(0.48 0.025 260);
+    --accent: oklch(0.84 0.14 84);
+    --accent-foreground: oklch(0.22 0.035 260);
     --destructive: oklch(0.52 0.19 27);
-    --border: oklch(0.915 0.02 145);
-    --input: oklch(0.9 0.02 145);
-    --ring: oklch(0.6 0.13 150);
-    --success: oklch(0.5 0.12 150);
+    --border: oklch(0.91 0.015 255);
+    --input: oklch(0.89 0.015 255);
+    --ring: oklch(0.56 0.12 260);
+    --success: oklch(0.52 0.12 150);
     --warning: oklch(0.6 0.13 70);
-    --deep: oklch(0.2 0.04 152);
-    --deep-foreground: oklch(0.98 0.02 130);
-    --lime: oklch(0.94 0.16 126);
+    --deep: oklch(0.2 0.07 260);
+    --deep-foreground: oklch(0.98 0.012 85);
+    --lime: oklch(0.84 0.14 84);
     --radius: 0.625rem;
 }
 
@@ -1572,31 +1572,31 @@ html {
 .auth-page {
     color: var(--foreground);
     color-scheme: light;
-    --background: oklch(0.975 0.008 145);
-    --foreground: oklch(0.24 0.02 150);
-    --card: oklch(0.99 0.004 145);
-    --card-foreground: oklch(0.24 0.02 150);
-    --popover: oklch(0.99 0.004 145);
-    --popover-foreground: oklch(0.24 0.02 150);
-    --primary: oklch(0.36 0.11 150);
-    --primary-foreground: oklch(0.98 0.01 145);
-    --secondary: oklch(0.94 0.02 145);
-    --secondary-foreground: oklch(0.24 0.02 150);
-    --muted: oklch(0.945 0.01 145);
-    --muted-foreground: oklch(0.48 0.02 150);
-    --accent: oklch(0.84 0.12 128);
-    --accent-foreground: oklch(0.24 0.03 145);
+    --background: oklch(0.975 0.008 85);
+    --foreground: oklch(0.24 0.035 260);
+    --card: oklch(0.99 0.004 85);
+    --card-foreground: oklch(0.24 0.035 260);
+    --popover: oklch(0.99 0.004 85);
+    --popover-foreground: oklch(0.24 0.035 260);
+    --primary: oklch(0.36 0.13 260);
+    --primary-foreground: oklch(0.98 0.01 85);
+    --secondary: oklch(0.94 0.015 85);
+    --secondary-foreground: oklch(0.24 0.035 260);
+    --muted: oklch(0.945 0.008 255);
+    --muted-foreground: oklch(0.48 0.025 260);
+    --accent: oklch(0.82 0.14 84);
+    --accent-foreground: oklch(0.24 0.035 260);
     --destructive: oklch(0.52 0.19 27);
-    --border: oklch(0.88 0.012 145);
-    --input: oklch(0.88 0.012 145);
-    --ring: oklch(0.55 0.08 150);
-    --deep: oklch(0.2 0.07 150);
-    --deep-foreground: oklch(0.97 0.012 145);
-    --lime: oklch(0.79 0.12 128);
+    --border: oklch(0.88 0.012 255);
+    --input: oklch(0.88 0.012 255);
+    --ring: oklch(0.55 0.1 260);
+    --deep: oklch(0.2 0.07 260);
+    --deep-foreground: oklch(0.97 0.012 85);
+    --lime: oklch(0.79 0.14 84);
     background:
         radial-gradient(
             ellipse at 50% 0%,
-            oklch(0.91 0.035 128 / 42%),
+            oklch(0.91 0.035 84 / 42%),
             transparent 38%
         ),
         var(--background);
@@ -3446,12 +3446,12 @@ html {
 }
 
 .auth-page {
-    --foreground: oklch(0.24 0.02 150);
-    --card-foreground: oklch(0.24 0.02 150);
-    --popover-foreground: oklch(0.24 0.02 150);
-    --secondary-foreground: oklch(0.24 0.02 150);
-    --muted-foreground: oklch(0.48 0.02 150);
-    --ring: oklch(0.55 0.08 150);
+    --foreground: oklch(0.24 0.035 260);
+    --card-foreground: oklch(0.24 0.035 260);
+    --popover-foreground: oklch(0.24 0.035 260);
+    --secondary-foreground: oklch(0.24 0.035 260);
+    --muted-foreground: oklch(0.48 0.025 260);
+    --ring: oklch(0.55 0.1 260);
 }
 
 .attendance-ring circle:last-child,
