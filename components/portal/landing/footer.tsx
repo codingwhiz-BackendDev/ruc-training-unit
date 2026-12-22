@@ -9,10 +9,10 @@ export function LandingFooter() {
           <Link href="/" className="footer-brand">
             <span className="brand-logo-frame footer-logo-frame">
               <Image
-                src="/images/redeemers-university-logo.png"
+                src="/images/redeemers-chapel-training-seal.jpg"
                 alt=""
                 width={42}
-                height={36}
+                height={42}
               />
             </span>
             <span>
