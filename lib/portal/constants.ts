@@ -7,6 +7,12 @@ export const PROGRAMME_LABELS: Record<ProgrammeId, string> = {
   workers: "Workers in Training",
 };
 
+export const REQUIRED_CERTIFICATE_PROGRAMMES = {
+  believers: [],
+  baptismal: ["believers"],
+  workers: ["believers", "baptismal"],
+} as const satisfies Record<ProgrammeId, readonly ProgrammeId[]>;
+
 /** All Training Department classes meet at the same Sunday start time. */
 export const CLASS_START_TIME = "06:45";
 

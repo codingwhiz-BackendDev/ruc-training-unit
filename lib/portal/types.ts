@@ -44,6 +44,7 @@ export type Enrollment = {
   id: string;
   student_id: string;
   programme_id: ProgrammeId;
+  prerequisite_certificates: Partial<Record<ProgrammeId, string>>;
   class_id: string | null;
   status: "allocated" | "waitlisted";
   allocated_at: string | null;

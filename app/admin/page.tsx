@@ -16,8 +16,15 @@ import { AdminWorkspace } from "@/components/portal/admin/admin-workspace";
 import { ClassesManager } from "@/components/portal/admin/classes-manager";
 import { ExamControl } from "@/components/portal/admin/exam-control";
 import { OverviewStats } from "@/components/portal/admin/overview-stats";
+import {
+  PrerequisiteCertificates,
+  type StudentPrerequisiteCertificate,
+} from "@/components/portal/admin/prerequisite-certificates";
 import { Notice } from "@/components/portal/notice";
+import { PROGRAMME_IDS, isOneOf } from "@/lib/portal/constants";
 import { requireRole } from "@/lib/portal/session";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { supabaseServiceRoleKey, supabaseUrl } from "@/lib/supabase/env";
 import type {
   Announcement,
   ClassRow,
@@ -88,6 +95,55 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const announcements = (announcementsResult.data ?? []) as Announcement[];
   const auditEntries = (auditResult.data ?? []) as AuditEntry[];
   const examSetting = examResult.data as ExamSetting | null;
+  const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+  const certificateStorage =
+    supabaseUrl && supabaseServiceRoleKey
+      ? createAdminClient().storage.from("training-certificates")
+      : null;
+  const certificateRows = await Promise.all(
+    enrollments.flatMap((enrollment) =>
+      Object.entries(enrollment.prerequisite_certificates ?? {}).map(
+        async ([previousProgrammeId, storagePath]) => {
+          if (
+            !isOneOf(PROGRAMME_IDS, previousProgrammeId) ||
+            typeof storagePath !== "string" ||
+            !storagePath.startsWith(`${enrollment.student_id}/`)
+          ) {
+            return null;
+          }
+
+          const student = profileById.get(enrollment.student_id);
+          let signedUrl: string | null = null;
+          if (certificateStorage) {
+            const { data, error } = await certificateStorage.createSignedUrl(
+              storagePath,
+              300,
+            );
+            if (error) {
+              console.error(
+                "Could not sign a prerequisite certificate URL.",
+                error,
+              );
+            } else {
+              signedUrl = data.signedUrl;
+            }
+          }
+
+          return {
+            studentId: enrollment.student_id,
+            studentName: student?.full_name ?? "Student",
+            email: student?.email ?? null,
+            programmeId: enrollment.programme_id,
+            previousProgrammeId,
+            signedUrl,
+          } satisfies StudentPrerequisiteCertificate;
+        },
+      ),
+    ),
+  );
+  const prerequisiteCertificates = certificateRows.filter(
+    (row): row is StudentPrerequisiteCertificate => row !== null,
+  );
 
   const allocatedByClass: Record<string, number> = {};
   for (const enrollment of enrollments) {
@@ -158,12 +214,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           />
         }
         people={
-          <AdminDirectory
-            profiles={profiles}
-            classes={classes}
-            enrollments={enrollments}
-            allocatedByClass={allocatedByClass}
-          />
+          <div className="space-y-8">
+            <PrerequisiteCertificates certificates={prerequisiteCertificates} />
+            <AdminDirectory
+              profiles={profiles}
+              classes={classes}
+              enrollments={enrollments}
+              allocatedByClass={allocatedByClass}
+            />
+          </div>
         }
         announcements={<AnnouncementsPanel announcements={announcements} />}
         activity={<AuditFeed entries={auditEntries} />}

@@ -21,6 +21,7 @@ type TeacherLedClass = {
 export async function placeStudentInTeacherLedClass(
   studentId: string,
   programmeId: ProgrammeId,
+  prerequisiteCertificates: Partial<Record<ProgrammeId, string>> = {},
 ): Promise<AllocationResult> {
   const admin = createAdminClient();
   let { data: enrollment, error: enrollmentError } = await admin
@@ -63,7 +64,12 @@ export async function placeStudentInTeacherLedClass(
   if (eligibleClasses.length === 0) {
     const { error } = await admin
       .from("enrollments")
-      .update({ class_id: null, status: "waitlisted", allocated_at: null })
+      .update({
+        class_id: null,
+        status: "waitlisted",
+        allocated_at: null,
+        prerequisite_certificates: prerequisiteCertificates,
+      })
       .eq("id", enrollment.id);
     if (error) throw error;
     return { allocated: false, classId: null };
@@ -94,6 +100,7 @@ export async function placeStudentInTeacherLedClass(
       class_id: target?.id ?? null,
       status: target ? "allocated" : "waitlisted",
       allocated_at: target ? new Date().toISOString() : null,
+      prerequisite_certificates: prerequisiteCertificates,
     })
     .eq("id", enrollment.id);
   if (updateError) throw updateError;

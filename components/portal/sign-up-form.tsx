@@ -18,11 +18,21 @@ import {
   GENDERS,
   PROGRAMME_IDS,
   PROGRAMME_LABELS,
+  REQUIRED_CERTIFICATE_PROGRAMMES,
   isOneOf,
 } from "@/lib/portal/constants";
+import { APPOINTMENT_ROLE_LABELS } from "@/lib/portal/labels";
 import { selectClassName } from "@/lib/portal/ui";
 
+export type SignUpClassOption = {
+  id: string;
+  name: string;
+  programme_id: (typeof PROGRAMME_IDS)[number];
+};
+
 type SignUpFormProps = {
+  classes: SignUpClassOption[];
+  classListError?: string;
   defaultProgramme?: string;
 };
 
@@ -43,23 +53,35 @@ const ROLE_OPTIONS: {
   {
     value: "teacher",
     label: "Teacher",
-    description: "Request teaching access, subject to administrator review.",
+    description: "Choose a class and request an appointment for admin review.",
     Icon: BookOpen,
   },
 ];
 
-export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
+export function SignUpForm({
+  classes,
+  classListError,
+  defaultProgramme,
+}: SignUpFormProps) {
   const [state, formAction] = useActionState<AuthFormState, FormData>(
     signUpAction,
     undefined,
   );
   const [role, setRole] = useState<SignUpRole>("student");
   const initialProgramme = isOneOf(PROGRAMME_IDS, defaultProgramme ?? "")
-    ? defaultProgramme
+    ? (defaultProgramme ?? "")
     : "";
+  const [programme, setProgramme] = useState(initialProgramme);
+  const selectedProgramme = isOneOf(PROGRAMME_IDS, programme)
+    ? programme
+    : null;
 
   return (
-    <form action={formAction} className="space-y-7">
+    <form
+      action={formAction}
+      encType="multipart/form-data"
+      className="space-y-7"
+    >
       <fieldset className="space-y-3">
         <legend className="mb-3 text-sm font-semibold">
           I am registering as a...
@@ -69,7 +91,11 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
             <label
               key={value}
               htmlFor={`role-${value}`}
-              className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${
+              className={`flex gap-3 rounded-xl border p-4 transition-colors ${
+                value === "teacher" && classes.length === 0
+                  ? "cursor-not-allowed opacity-60"
+                  : "cursor-pointer"
+              } ${
                 role === value
                   ? "border-primary bg-primary/5 ring-1 ring-primary"
                   : "border-border bg-background hover:border-primary/50"
@@ -80,6 +106,7 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
                 type="radio"
                 name="role"
                 value={value}
+                disabled={value === "teacher" && classes.length === 0}
                 checked={role === value}
                 onChange={() => setRole(value)}
                 className="sr-only"
@@ -97,6 +124,12 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
             </label>
           ))}
         </div>
+        {classListError || classes.length === 0 ? (
+          <p className="text-sm text-muted-foreground" role="status">
+            {classListError ??
+              "Teacher registration is unavailable because there are no active classes."}
+          </p>
+        ) : null}
         <div className="flex gap-3 rounded-xl border border-border bg-muted/50 p-4">
           <ShieldCheck
             aria-hidden="true"
@@ -211,42 +244,90 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
         ) : null}
       </fieldset>
 
-      {role === "teacher" ? (
-        <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
-          Teacher access is reviewed by an administrator. Your account will open
-          in the teacher portal after registration, where you can request a
-          class assignment.
-        </p>
-      ) : null}
-
-      <fieldset className="space-y-3">
-        <legend className="text-sm font-semibold">
-          {role === "student"
-            ? "Choose your training programme"
-            : "Programme you will support (optional)"}
-        </legend>
-        <div className="space-y-2">
-          <Label htmlFor="programme">
-            {role === "student" ? "Training programme" : "Programme"}
-          </Label>
-          <select
-            id="programme"
-            name="programme"
-            required={role === "student"}
-            defaultValue={initialProgramme}
-            className={selectClassName}
-          >
-            <option value="" disabled={role === "student"}>
-              Select a programme
-            </option>
-            {PROGRAMME_IDS.map((id) => (
-              <option key={id} value={id}>
-                {PROGRAMME_LABELS[id]}
-              </option>
-            ))}
-          </select>
-        </div>
-      </fieldset>
+      {role === "student" ? (
+        <>
+          <fieldset className="space-y-3">
+            <legend className="text-sm font-semibold">
+              Choose your training programme
+            </legend>
+            <div className="space-y-2">
+              <Label htmlFor="programme">Training programme</Label>
+              <select
+                id="programme"
+                name="programme"
+                required
+                value={programme}
+                onChange={(event) => setProgramme(event.target.value)}
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  Select a programme
+                </option>
+                {PROGRAMME_IDS.map((id) => (
+                  <option key={id} value={id}>
+                    {PROGRAMME_LABELS[id]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </fieldset>
+          {selectedProgramme ? (
+            <ProgrammePrerequisites
+              key={selectedProgramme}
+              programme={selectedProgramme}
+            />
+          ) : null}
+        </>
+      ) : (
+        <>
+          <fieldset className="space-y-4">
+            <legend className="text-sm font-semibold">
+              Choose your class and teaching role
+            </legend>
+            <div className="space-y-2">
+              <Label htmlFor="teacher_class_id">Class</Label>
+              <select
+                id="teacher_class_id"
+                name="teacher_class_id"
+                required
+                defaultValue=""
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  Select an active class
+                </option>
+                {classes.map((classRow) => (
+                  <option key={classRow.id} value={classRow.id}>
+                    {PROGRAMME_LABELS[classRow.programme_id]}: {classRow.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="teacher_appointment_role">Teaching role</Label>
+              <select
+                id="teacher_appointment_role"
+                name="teacher_appointment_role"
+                required
+                defaultValue=""
+                className={selectClassName}
+              >
+                <option value="" disabled>
+                  Select a teaching role
+                </option>
+                <option value="head">{APPOINTMENT_ROLE_LABELS.head}</option>
+                <option value="assistant">
+                  {APPOINTMENT_ROLE_LABELS.assistant}
+                </option>
+              </select>
+            </div>
+          </fieldset>
+          <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+            Your class request will remain pending until an administrator
+            approves it. You will not be assigned to a class before approval.
+          </p>
+        </>
+      )}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-1 text-sm font-semibold sm:col-span-2">
@@ -292,5 +373,84 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
           : "Create account to apply as a teacher"}
       </SubmitButton>
     </form>
+  );
+}
+
+function ProgrammePrerequisites({
+  programme,
+}: {
+  programme: (typeof PROGRAMME_IDS)[number];
+}) {
+  if (programme === "believers") {
+    return (
+      <fieldset className="space-y-3 rounded-xl border border-border p-4">
+        <legend className="px-1 text-sm font-semibold">
+          Believers Class prerequisite
+        </legend>
+        <label className="flex items-start gap-3 text-sm leading-relaxed">
+          <input
+            type="checkbox"
+            name="affirm_saved"
+            required
+            className="mt-1 size-4 accent-primary"
+          />
+          <span>
+            I am saved through faith in Jesus Christ and want to join the
+            Believers Class.
+          </span>
+        </label>
+      </fieldset>
+    );
+  }
+
+  const previousProgrammes = REQUIRED_CERTIFICATE_PROGRAMMES[programme];
+
+  return (
+    <fieldset className="space-y-4 rounded-xl border border-border p-4">
+      <legend className="px-1 text-sm font-semibold">
+        Confirm previous class completion
+      </legend>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {programme === "baptismal"
+          ? "Baptismal Class requires completion of Believers Class."
+          : "Workers in Training requires completion of both Believers and Baptismal classes."}{" "}
+        Confirm each class and upload its certificate.
+      </p>
+      {previousProgrammes.map((previousProgramme) => {
+        const label = PROGRAMME_LABELS[previousProgramme];
+        return (
+          <div
+            key={previousProgramme}
+            className="space-y-3 border-t border-border pt-4"
+          >
+            <label className="flex items-start gap-3 text-sm leading-relaxed">
+              <input
+                type="checkbox"
+                name={`completed_${previousProgramme}`}
+                required
+                className="mt-1 size-4 accent-primary"
+              />
+              <span>I have completed {label}.</span>
+            </label>
+            <div className="space-y-2">
+              <Label htmlFor={`${previousProgramme}_certificate`}>
+                {label} certificate
+              </Label>
+              <Input
+                id={`${previousProgramme}_certificate`}
+                name={`${previousProgramme}_certificate`}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                required
+              />
+              <p className="text-xs text-muted-foreground">
+                Take a photo or choose an image (JPG, PNG or WebP, up to 5 MB).
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </fieldset>
   );
 }
