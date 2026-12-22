@@ -28,7 +28,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
             <div className="auth-aside-copy relative z-10 max-w-sm space-y-4">
               <span className="auth-crest">
                 <Image
-                  src="/images/redeemers-university-logo.png"
+                  src="/images/redeemers-university-logo.svg"
                   alt="Redeemer’s University crest"
                   width={88}
                   height={76}
