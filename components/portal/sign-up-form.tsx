@@ -18,6 +18,7 @@ import {
   GENDERS,
   PROGRAMME_IDS,
   PROGRAMME_LABELS,
+  PROGRAMME_PREREQUISITES,
   isOneOf,
 } from "@/lib/portal/constants";
 import { selectClassName } from "@/lib/portal/ui";
@@ -54,9 +55,9 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
     undefined,
   );
   const [role, setRole] = useState<SignUpRole>("student");
-  const initialProgramme = isOneOf(PROGRAMME_IDS, defaultProgramme ?? "")
-    ? defaultProgramme
-    : "";
+  const [programme, setProgramme] = useState<string>(
+    isOneOf(PROGRAMME_IDS, defaultProgramme ?? "") ? (defaultProgramme ?? "") : "",
+  );
 
   return (
     <form action={formAction} className="space-y-7">
@@ -233,7 +234,8 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
             id="programme"
             name="programme"
             required={role === "student"}
-            defaultValue={initialProgramme}
+            value={programme}
+            onChange={(event) => setProgramme(event.target.value)}
             className={selectClassName}
           >
             <option value="" disabled={role === "student"}>
@@ -245,6 +247,12 @@ export function SignUpForm({ defaultProgramme }: SignUpFormProps) {
               </option>
             ))}
           </select>
+          {isOneOf(PROGRAMME_IDS, programme) ? (
+            <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs leading-relaxed text-muted-foreground">
+              <strong className="text-foreground">Prerequisite:</strong>{" "}
+              {PROGRAMME_PREREQUISITES[programme]}
+            </p>
+          ) : null}
         </div>
       </fieldset>
 

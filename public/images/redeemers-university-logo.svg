@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title desc">
+  <title id="title">Redeemer's University Chapel of Power</title>
+  <desc id="desc">Circular Training Department crest with a cross, dove and open book.</desc>
+  <circle cx="400" cy="400" r="382" fill="#d6b35a"/>
+  <circle cx="400" cy="400" r="354" fill="#082d69"/>
+  <circle cx="400" cy="400" r="310" fill="#e8dfc8"/>
+  <circle cx="400" cy="400" r="292" fill="#082d69"/>
+  <circle cx="400" cy="400" r="274" fill="#e8dfc8"/>
+  <circle cx="400" cy="400" r="258" fill="#082d69"/>
+  <circle cx="400" cy="400" r="242" fill="#a9d8e8"/>
+  <circle cx="400" cy="400" r="218" fill="none" stroke="#082d69" stroke-width="10"/>
+
+  <g fill="#d6b35a" font-family="Georgia, serif" font-weight="700" font-size="58" letter-spacing="7">
+    <text x="400" y="92" text-anchor="middle" transform="rotate(-5 400 92)">REDEEMER'S UNIVERSITY</text>
+  </g>
+  <g fill="#082d69" font-family="Georgia, serif" font-weight="700" font-size="37" letter-spacing="5">
+    <text x="400" y="132" text-anchor="middle">CHAPEL OF POWER</text>
+  </g>
+  <g fill="#082d69" font-family="Georgia, serif" font-weight="700" font-size="35" letter-spacing="4">
+    <text x="400" y="715" text-anchor="middle">TRAINING DEPARTMENT</text>
+  </g>
+
+  <g fill="#082d69" stroke="#082d69" stroke-width="4">
+    <path d="M355 405h90v190h-90z"/>
+    <path d="M280 447l75-42v190l-75 25z"/>
+    <path d="M445 405l75 42v173l-75-25z"/>
+  </g>
+  <g stroke="#a9d8e8" stroke-width="8" fill="none">
+    <path d="M330 438v-22"/>
+    <path d="M470 438v-22"/>
+  </g>
+
+  <g fill="#082d69">
+    <rect x="367" y="294" width="66" height="205" rx="5"/>
+    <rect x="325" y="337" width="150" height="66" rx="5"/>
+  </g>
+  <g fill="#e8dfc8" stroke="#082d69" stroke-width="7">
+    <path d="M388 320c15-27 13-48 28-65 12 24 12 43-1 65 18-12 31-12 43-4-13 20-31 32-49 35 2-10-7-20-21-31z"/>
+  </g>
+
+  <g fill="#082d69">
+    <path d="M400 625c-62-54-127-68-193-52 50 5 94 24 128 54-53-25-110-29-169-9 63 2 111 23 147 51 31-25 60-40 87-44z"/>
+    <path d="M400 625c62-54 127-68 193-52-50 5-94 24-128 54 53-25 110-29 169-9-63 2-111 23-147 51-31-25-60-40-87-44z"/>
+  </g>
+  <path d="M400 615c-38-31-73-48-111-54v38c39 6 76 25 111 48 35-23 72-42 111-48v-38c-38 6-73 23-111 54z" fill="#082d69"/>
+</svg>
